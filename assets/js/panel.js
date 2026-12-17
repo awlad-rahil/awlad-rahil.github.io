@@ -403,8 +403,8 @@
       '<div class="sechead"><h2 class="h2">حماية اللوحة</h2></div>' +
       '<div class="card pad">' +
       '<div class="field"><label>اسم المدير</label><input id="s_mname" type="text" value="' + U.esc(st.adminName || 'محمد جمال') + '"></div>' +
-      '<div class="field"><label>كلمة سر اللوحة</label><input id="s_pass" type="text" value="' + U.esc(st.adminPass || '1234') + '"></div>' +
-      '<div class="hint">غيّرها لكلمة تعرفها انت بس. اللوحة بتفتح بيها من «دخول الإدارة».</div></div>' +
+      '<div class="field"><label>كلمة سر اللوحة</label><input id="s_pass" type="password" value="' + U.esc(st.adminPass || '1234') + '" autocomplete="new-password"></div>' +
+      '<div class="hint">غيّرها لكلمة تعرفها انت بس. اللوحة بتفتح بيها من «دخول الإدارة». (الكلمة مخفية هنا للأمان)</div></div>' +
 
       '<div class="sechead"><h2 class="h2">خطط التقسيط (ربح المرابحة)</h2></div>' +
       '<div class="card pad">' +
