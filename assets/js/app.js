@@ -70,6 +70,16 @@
     }).join('') + '</nav>';
   }
 
+  function paintBg() {
+    var box = document.getElementById('bgcol');
+    if (!box) return;
+    var list = (w.SIRAJ && w.SIRAJ.BG_PHOTOS) || [];
+    box.innerHTML = list.slice(0, 6).map(function (src) {
+      return '<img src="' + src + '" alt="" loading="lazy" aria-hidden="true">';
+    }).join('');
+  }
+  App.paintBg = paintBg;
+
   App.shell = function (area, active, inner, opts) {
     opts = opts || {};
     var el = document.getElementById('app');
@@ -96,6 +106,7 @@
   }
 
   App.render = function () {
+    if (App.paintBg) App.paintBg();
     var path = parse();
     var parts = path.split('/').filter(Boolean);
     var s = session();
