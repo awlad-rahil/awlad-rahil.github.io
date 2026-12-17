@@ -15,7 +15,7 @@
   function s() { return DB.session() || { role: 'staff', name: 'موظف' }; }
   function isMgr() { return s().role === 'manager'; }
 
-  function demoT(x) { return x ? '<span class="pill demo">تجريبي</span>' : ''; }
+  function demoT(x) { return x ? '<i class="pill demo">تجريبي</i>' : ''; }
 
   var ST = { new: ['جديد', 'grey'], review: ['تحت المراجعة', 'warn'], approved: ['موافق عليه', 'ok'], rejected: ['مرفوض', 'bad'] };
   function pill(st) { var x = ST[st] || ST.new; return '<span class="pill ' + x[1] + '">' + x[0] + '</span>'; }
