@@ -29,7 +29,7 @@
     return '<div class="footer">' +
       '<b>' + U.esc(s.shop) + '</b> — ' + U.esc(s.tagline) + '<br>' +
       U.esc(s.address) + '<br>' + U.esc(s.hours) + ' · ' + U.ar(s.phone) + '<br>' +
-      '<span class="tiny">الأسعار والخطط المعروضة في النسخة التجريبية، وبتتأكد من المحل قبل التعاقد.</span>' +
+      '<span class="tiny">أسعار الكاش والخطط بتتأكد من المحل قبل التعاقد، والسعر النهائي هو المكتوب في العقد.</span>' +
       '</div>';
   }
 
