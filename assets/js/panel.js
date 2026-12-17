@@ -338,6 +338,15 @@
     U.qs('#k_cust').addEventListener('change', function () {
       U.qs('#newc').style.display = this.value === '__new' ? 'block' : 'none';
     });
+    /* اختيار الشهور الافتراضي + نسبة الربح بتاعته */
+    (function () {
+      var sel = U.qs('#k_months'), defM = String(st.defaultMonths || 12);
+      if (!sel) return;
+      var has = Array.prototype.some.call(sel.options, function (o) { return o.value === defM; });
+      if (has) sel.value = defM;
+      var op = sel.options[sel.selectedIndex];
+      if (op && op.getAttribute('data-rate')) U.qs('#k_rate').value = op.getAttribute('data-rate');
+    })();
     paint();
 
     U.qs('#k_ok').addEventListener('click', function () {
