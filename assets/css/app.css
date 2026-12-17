@@ -851,3 +851,11 @@ select{background-image:none}
   .promocards .rcard .art{height:120px}
   .promocards .rcard .ttl{font-size:11.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
+
+/* سطر القسط: اللابل والمبلغ جانب بعض من غير تراكب */
+.rcard .inst{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.rcard .inst span{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+.rcard .inst b{font-size:11.5px;white-space:nowrap}
+.gcard .inst span{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58%}
+.gcard .inst b{white-space:nowrap}
+.cline .inst span{max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
