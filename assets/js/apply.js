@@ -89,8 +89,9 @@
       '<div class="field tight"><label>عدد الشهور</label><select id="a_months">' + plans().map(function (x) {
         return '<option value="' + x.months + '"' + (+x.months === +st.months ? ' selected' : '') + '>' + U.ar(x.months) + ' شهر</option>';
       }).join('') + '</select></div></div>' +
-      '<div class="chiprail tight">' + [10, 15, 20, 25, 30].map(function (pc) {
-        return '<button class="chip sm" data-pc="' + pc + '">' + U.ar(pc) + '٪</button>';
+      '<div class="lbl">نسبة المقدم</div>' +
+      '<div class="chiprail tight" id="apc">' + [10, 15, 20, 25, 30].map(function (pc) {
+        return '<button class="chip sm' + (pc === downPct() ? ' on' : '') + '" data-pc="' + pc + '">' + U.ar(pc) + '٪</button>';
       }).join('') + '</div>' +
       '<div id="asum">' + summary() + '</div>' +
 
@@ -108,6 +109,10 @@
     function echoDown() {
       var e = U.qs('#a_echo');
       if (e) e.textContent = st.down ? U.egp(st.down) : '—';
+      var dp = downPct();
+      U.qsa('[data-pc]').forEach(function (b) {
+        b.classList.toggle('on', +b.getAttribute('data-pc') === dp);
+      });
     }
     function repaintSum() {
       U.qs('#asum').innerHTML = summary();

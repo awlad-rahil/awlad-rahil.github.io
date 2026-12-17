@@ -54,8 +54,15 @@
         right += '<button class="iconbtn" data-go="#/search">' + U.ic('search') + '</button>';
       }
     }
+    var dnav = '';
+    if (!isAdmin) {
+      var links = [['#/', 'الرئيسية'], ['#/c/appliances', 'الأقسام'], ['#/apply', 'طلب تقسيط'], ['#/orders', 'طلباتي'], ['#/cart', 'السلة'], ['#/me', 'حسابي']];
+      dnav = '<nav class="dnav">' + links.map(function (l) {
+        return '<a href="' + l[0] + '">' + U.esc(l[1]) + '</a>';
+      }).join('') + '</nav>';
+    }
     return '<div class="top' + (isAdmin ? ' admin' : '') + '">' + strip +
-      '<div class="wrap">' + left + '<div class="top-actions">' + right + '</div></div></div>';
+      '<div class="wrap">' + left + dnav + '<div class="top-actions">' + right + '</div></div></div>';
   }
 
   /* ---------- bottom nav ---------- */

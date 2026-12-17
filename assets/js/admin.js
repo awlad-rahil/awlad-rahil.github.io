@@ -15,7 +15,7 @@
   function s() { return DB.session() || { role: 'staff', name: 'موظف' }; }
   function isMgr() { return s().role === 'manager'; }
 
-  var ST = { new: ['جديد', 'grey'], review: ['تحت المراجعة', 'warn'], approved: ['متوافق', 'ok'], rejected: ['مرفوض', 'bad'] };
+  var ST = { new: ['جديد', 'grey'], review: ['تحت المراجعة', 'warn'], approved: ['موافق عليه', 'ok'], rejected: ['مرفوض', 'bad'] };
   function pill(st) { var x = ST[st] || ST.new; return '<span class="pill ' + x[1] + '">' + x[0] + '</span>'; }
 
   function allInst() {
@@ -113,7 +113,7 @@
     var html = '<div class="wrap" style="padding-top:14px">' +
       '<h1 class="h1">طلبات التقسيط</h1>' +
       '<div class="chips" style="margin:12px 0 14px">' +
-      [['all', 'الكل'], ['pending', 'محتاجة قرار'], ['approved', 'متوافق'], ['rejected', 'مرفوض']].map(function (f) {
+      [['all', 'الكل'], ['pending', 'محتاجة قرار'], ['approved', 'موافق عليه'], ['rejected', 'مرفوض']].map(function (f) {
         return '<button class="chip' + (ordFilter === f[0] ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>';
       }).join('') + '</div>' +
       '<div id="olist"></div></div>';
