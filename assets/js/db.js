@@ -2,7 +2,7 @@
 (function (w) {
   'use strict';
   var U = w.U, S = w.SIRAJ, C = w.CALC;
-  var KEY = 'siraj_db_v5';
+  var KEY = 'rahil_db_v7';
   var db = null;
 
   function uid(p) { return (p || 'id') + '-' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
@@ -180,12 +180,23 @@
     return db;
   }
 
+  /* مزامنة الكتالوج: لو نسخة الكتالوج اتغيرت، بنستبدل المنتجات ونسيب الطلبات والعملاء */
+  function syncCatalog() {
+    var cat = w.SIRAJ && w.SIRAJ.CATALOG;
+    if (!cat || !cat.products) return;
+    var ver = String(cat.generated_at || cat.products.length);
+    if (db.catVer === ver && (db.products || []).length) return;
+    db.products = JSON.parse(JSON.stringify(w.SIRAJ.PRODUCTS || cat.products));
+    db.catVer = ver;
+    save();
+  }
+
   function load() {
     try {
       var raw = w.Store ? w.Store.read() : JSON.parse(localStorage.getItem(KEY));
-      if (raw) { db = raw; if (db && db.v === 1) { upgrade(); return db; } }
+      if (raw) { db = raw; if (db && db.v === 1) { upgrade(); syncCatalog(); return db; } }
       var old = localStorage.getItem('siraj_db_v4');
-      if (old) { db = JSON.parse(old); if (db && db.v === 1) { upgrade(); save(); return db; } }
+      if (old) { db = JSON.parse(old); if (db && db.v === 1) { upgrade(); syncCatalog(); save(); return db; } }
     } catch (e) { }
     db = seed();
     save();

@@ -859,3 +859,4 @@ select{background-image:none}
 .gcard .inst span{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58%}
 .gcard .inst b{white-space:nowrap}
 .cline .inst span{max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.buildtag{margin-top:6px;font-size:10px;color:#A7B0AA;letter-spacing:.3px}

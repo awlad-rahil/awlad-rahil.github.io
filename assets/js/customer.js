@@ -30,6 +30,7 @@
       '<b>' + U.esc(s.shop) + '</b> — ' + U.esc(s.tagline) + '<br>' +
       U.esc(s.address) + '<br>' + U.esc(s.hours) + ' · ' + U.ar(s.phone) + '<br>' +
       '<span class="tiny">أسعار الكاش والخطط بتتأكد من المحل قبل التعاقد، والسعر النهائي هو المكتوب في العقد.</span>' +
+      '<div class="buildtag">نسخة الموقع: ' + U.esc(w.RAHIL_BUILD || '—') + '</div>' +
       '</div>';
   }
 
