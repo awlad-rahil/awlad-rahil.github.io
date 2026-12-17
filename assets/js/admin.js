@@ -49,6 +49,9 @@
       .reduce(function (a, o) { return a + o.plan.total; }, 0);
 
     var html = '<div class="wrap" style="padding-top:14px">' +
+      (DB.hasDemo && DB.hasDemo() ? '<div class="demobar">' + U.ic('info') +
+        '<div class="grow"><b>في بيانات تجريبية للعرض</b><span>طلبات وعملاء وهميين معلّمين «تجريبي». امسحهم قبل أول طلب حقيقي.</span></div>' +
+        '<button class="btn xs danger" id="clearDemo">امسح البيانات التجريبية</button></div>' : '') +
       '<div class="between"><div><h1 class="h1">أهلاً ' + U.esc(s().name.split(' ')[0] + ' ' + (s().name.split(' ')[1] || '')) + '</h1>' +
       '<p class="sub">' + U.d(U.todayISO()) + '</p></div>' +
       '<span class="pill ' + (isMgr() ? 'gold' : '') + '">' + (isMgr() ? 'مدير' : 'موظف') + '</span></div>' +
