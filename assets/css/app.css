@@ -712,6 +712,8 @@ select{background-image:none}
 .chiprail.tight{gap:6px;padding-bottom:2px}
 .chiprail.tight .chip{padding:6px 11px;font-size:11.5px}
 .plist{display:flex;flex-direction:column;gap:6px}
+.prow .grow{min-width:0;overflow:hidden}
+.prow .grow b,.prow .grow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prow{display:flex;align-items:center;gap:9px;padding:7px 9px;border:1.5px solid var(--line);background:#fff;
   border-radius:12px;cursor:pointer;text-align:right;font-family:inherit;width:100%}
 .prow.on{border-color:var(--brass);background:#FFFBF0;box-shadow:0 0 0 2px rgba(236,133,28,.14)}
@@ -807,7 +809,7 @@ select{background-image:none}
 @media(min-width:760px){
   /* الاستمارة في عمود واحد مقروء في النص */
   .apply{max-width:760px;margin:0 auto}
-  .apply .plist{grid-template-columns:1fr 1fr}
+  .apply .plist{grid-template-columns:repeat(2,minmax(0,1fr))}
   .apply .agrid{grid-template-columns:1fr 1fr;gap:12px}
   .apply .asum-rows{grid-template-columns:1fr 1fr}
   .apply .astep{margin-top:18px}
@@ -821,3 +823,5 @@ select{background-image:none}
   border-radius:18px;padding:26px 18px;text-align:center;display:flex;flex-direction:column;gap:8px}
 .sooncard b{font-size:20px;font-weight:900;color:var(--deep)}
 .sooncard span{font-size:12.5px;color:#5E6B65;line-height:1.7}
+
+@media(min-width:760px){.apply .plist{grid-template-columns:repeat(2,minmax(0,1fr))}}
