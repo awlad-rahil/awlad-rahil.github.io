@@ -118,7 +118,7 @@
 
     var banner = '<div class="offerbanner">' +
       '<div class="obinner">' +
-      '<img src="./assets/img/hero-banner.jpg?v=3" alt="' + U.esc(s.shop) + ' — أجهزة كهربائية وسجاد ومفارش بالقسط">' +
+      '<img src="./assets/img/hero-banner.jpg?v=5" alt="' + U.esc(s.shop) + ' — أجهزة كهربائية وسجاد ومفارش بالقسط">' +
       '<span class="obtag">' + U.esc(offer.kicker) + '</span>' +
       '<div class="obchips"><span class="obchip">' + U.esc(offer.date) + '</span>' +
       '<span class="obchip gold">' + U.esc(offer.title) + '</span></div>' +
