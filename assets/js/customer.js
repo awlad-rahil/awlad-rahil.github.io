@@ -136,6 +136,9 @@
       '</div>' +
 
       banner +
+      '<button class="applycta" data-go="#/apply"><span class="ic">' + U.ic('doc') + '</span>' +
+      '<span class="grow"><b>قدّم طلب تقسيط</b><span>اختار المنتج والمقدم وشوف القسط في ثانية</span></span>' +
+      '<span class="go">›</span></button>' +
 
       '<div class="sechead"><h2 class="h2">الأكثر طلبًا</h2>' +
       '<span class="tiny muted">' + U.ar(prods.length) + ' منتج · <button class="more" data-go="#/c/appliances">عرض الكل ›</button></span></div>' +
@@ -358,6 +361,7 @@
       '<div class="pprice">' + (p.old ? '<s>' + U.num(p.old) + ' ج.م</s>' : '') + '<b>' + U.num(p.price) + ' ج.م</b></div></div>' +
 
       '<div id="calcOut">' + calcBox() + '</div>' +
+      '<button class="more" style="margin:2px 0 6px" data-go="#/apply/' + p.id + '">أو قدّم استمارة طلب سريعة ›</button>' +
       serviceTrio() +
       '<div class="sechead"><h2 class="h2">المواصفات</h2></div>' +
       '<div class="card pad"><div class="specs">' + (p.specs || []).map(function (s) {
@@ -722,7 +726,7 @@
     var title = o.itemsCount > 1 ? (o.items[0].name + ' + ' + U.ar(o.itemsCount - 1)) : o.items[0].name;
     return '<div class="card pad" style="margin-bottom:10px">' +
       '<div class="between"><div><b class="b" style="font-size:13.5px">' + U.esc(title) + '</b>' +
-      '<div class="tiny muted mono">عقد ' + U.esc(o.code) + ' · قسط ' + U.egp(o.plan.monthly) + ' × ' + U.ar(o.plan.months) + '</div></div>' +
+      '<div class="muted" style="font-size:12.5px">عقد ' + U.esc(o.code) + ' · <span class="num-m">' + U.egp(o.plan.monthly) + '</span> × ' + U.ar(o.plan.months) + '</div></div>' +
       '<span class="tiny muted">اتدفع ' + U.num(st.paid) + ' من ' + U.num(st.payable) + '</span></div>' +
       '<div class="hr"></div>' + rows + '</div>';
   }
@@ -813,7 +817,7 @@
         '<b class="otitle">' + U.esc(title) + '</b>' +
         '<span class="tiny muted">توصيل وتركيب · ' + U.esc(o.customer.city || 'الزقازيق') + '</span>' +
         '<div class="ofoot"><div class="osum"><b>' + U.egp(o.plan.total) + '</b>' +
-        '<span class="tiny muted">قسط ' + U.egp(o.plan.monthly) + ' × ' + U.ar(o.plan.months) + '</span></div>' +
+        '<span class="muted" style="font-size:12.5px">قسط <span class="num-m">' + U.egp(o.plan.monthly) + '</span> × ' + U.ar(o.plan.months) + '</span></div>' +
         '<div class="obtns"><button class="btn xs ghost" data-od="' + o.id + '">تفاصيل</button>' +
         (o.status === 'approved' ? '<button class="btn xs" data-ot="' + o.id + '">تتبع</button>' : '') + '</div></div>' +
         '</div>';

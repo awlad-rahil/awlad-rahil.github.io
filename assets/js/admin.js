@@ -78,7 +78,7 @@
           '<span class="end">' + U.egp(x.it.amount) + '</span></div>';
       }).join('') + '</div>' : '<div class="empty">' + U.ic('calendar') + 'مفيش أقساط مستحقة الشهر ده.</div>') +
 
-      (late.length ? '<div class="banner">' + U.ic('alert') + '<p>فيه ' + U.ar(late.length) + ' قسط متأخر بإجمالي ' + U.egp(lateAmt) + '. اتصل بالعميل قبل ما اليوم يزيد.</p></div>' : '') +
+      (late.length ? '<div class="banner">' + U.ic('alert') + '<p>فيه ' + U.ar(late.length) + ' قسط متأخر بإجمالي ' + U.egp(lateAmt) + '. اتصل بالعميل قبل ما يتأخر أكتر.</p></div>' : '') +
       '</div>';
 
     App.shell('admin', '#/admin', html);

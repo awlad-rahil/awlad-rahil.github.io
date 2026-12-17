@@ -73,7 +73,7 @@
       '<div class="between"><div class="row" style="gap:9px"><span class="avatar">' + U.initials(nm) + '</span>' +
       '<div><b class="b" style="font-size:13.5px">' + U.esc(nm) + '</b>' +
       '<div class="tiny muted">عقد ' + U.esc(o.code) + ' · قسط ' + U.ar(p.n) + ' · ' + U.dm(p.at) + '</div></div></div>' +
-      '<b class="b">' + U.egp(p.amount) + '</b></div>' +
+      '<b class="b num-b" style="font-size:19px">' + U.egp(p.amount) + '</b></div>' +
       (short > 0
         ? '<div class="warnbox">' + U.ic('alert') + '<span>المبلغ المحوّل <b>' + U.egp(p.amount) + '</b> أقل من القسط <b>' + U.egp(due) + '</b> بـ<b>' + U.egp(short) + '</b></span></div>'
         : (short < 0 ? '<div class="warnbox">' + U.ic('info') + '<span>المبلغ أكبر من القسط بـ' + U.egp(-short) + '</span></div>' : '')) +
@@ -98,7 +98,7 @@
           var cust = DB.customer(p.customerId) || {};
           return '<div class="lrow"><span class="ic">' + U.ic(p.status === 'approved' ? 'check' : 'x') + '</span>' +
             '<span class="grow"><b>' + U.esc(cust.name || '') + '</b><span>قسط ' + U.ar(p.n) + ' · عقد ' + U.esc(o.code) + ' · ' + U.dm(p.decidedAt || p.at) + '</span></span>' +
-            '<span class="end">' + U.egp(p.amount) + '<span class="pill ' + (p.status === 'approved' ? 'ok' : 'bad') + '">' +
+            '<span class="end num-m">' + U.egp(p.amount) + ' <span class="pill ' + (p.status === 'approved' ? 'ok' : 'bad') + '">' +
             (p.status === 'approved' ? 'اتأكد' : 'مرفوض') + '</span></span></div>';
         }).join('') + '</div>' : '') +
       '</div>';
@@ -117,7 +117,7 @@
       im.addEventListener('click', function () {
         var p = DB.payments().filter(function (x) { return x.id === im.getAttribute('data-img'); })[0];
         if (p && p.img) U.sheet('<h3>إثبات التحويل</h3><img class="payfull" src="' + p.img + '" alt="إثبات التحويل">' +
-          '<div class="tiny muted" style="margin-top:8px">' + U.egp(p.amount) + ' · قسط ' + U.ar(p.n) + '</div>');
+          '<div class="muted" style="margin-top:8px;font-size:13px"><span class="num-b">' + U.egp(p.amount) + '</span> · قسط ' + U.ar(p.n) + '</div>');
       });
     });
   }

@@ -120,6 +120,7 @@
       case 'p': return C1.product(parts[1]);
       case 'cart': return C1.cart();
       case 'checkout': return C1.checkout();
+      case 'apply': return C1.apply(parts[1] ? decodeURIComponent(parts[1]) : '');
       case 'orders': return C1.orders();
       case 'my': return C1.orders();
       case 'track': return C1.orders();

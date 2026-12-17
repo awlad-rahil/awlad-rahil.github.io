@@ -286,7 +286,7 @@ select{background-image:none}
 .lrow .grow{min-width:0}
 .lrow .end span{display:block}
 .lrow > .avatar,.lrow > .ic{display:grid}
-.lrow .end{margin-inline-start:auto;text-align:end;flex:none;white-space:nowrap}
+.lrow .end{margin-inline-start:auto;text-align:end;flex:none;white-space:nowrap;font-size:14.5px;font-weight:900;font-variant-numeric:tabular-nums}
 .empty{text-align:center;padding:26px 14px;color:var(--muted);font-size:13px}
 .empty svg{width:38px;height:38px;color:#C6CEC9;margin:0 auto 8px}
 
@@ -668,8 +668,13 @@ select{background-image:none}
 .mrow .mn{width:26px;height:26px;border-radius:9px;background:#F1EEE6;color:#0C526C;font-weight:900;
   font-size:12px;display:grid;place-items:center;flex:none}
 .mrow .grow{display:flex;flex-direction:column;gap:1px;min-width:0}
-.mrow .grow b{font-size:12.5px}
-.mrow .end{font-size:12.5px;font-weight:800;white-space:nowrap}
+.mrow .grow b{font-size:13.5px;font-variant-numeric:tabular-nums}
+.mrow .grow span{font-size:11.5px}
+.mrow .end{font-size:15.5px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;
+  letter-spacing:.4px;color:var(--deep)}
+/* مبالغ صغيرة واضحة: نفس حجم المبالغ الكبيرة تقريبًا عشان ٥ ما تتقراش ٠ */
+.num-b{font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.4px;color:var(--deep)}
+.num-m{font-size:13.5px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.3px}
 .paynum{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F7F4EC;
   border:1px dashed #D9D2C2;border-radius:14px;padding:10px 12px;margin:10px 0}
 .paynum b{font-size:20px;letter-spacing:1px;color:#012535}
@@ -694,7 +699,50 @@ select{background-image:none}
 .warnbox svg{width:16px;height:16px;flex:none}
 
 /* وضوح المبالغ: الصفر العربي نقطة صغيرة، فبنكبّر الأرقام المهمة */
-.warnbox b{font-size:12.5px;font-weight:900;color:#8F2C10}
+.warnbox b{font-size:14px;font-weight:900;color:#8F2C10;font-variant-numeric:tabular-nums;letter-spacing:.3px}
 
 /* أيقونة نصوص داخل الكروت الصغيرة متطلعش كبيرة */
 .card.pad.small > svg{width:18px;height:18px;vertical-align:-3px;margin-inline-end:4px}
+
+/* ---------- استمارة الطلب السريعة ---------- */
+.astep{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:900;color:var(--deep);margin:14px 0 7px}
+.astep i{width:19px;height:19px;border-radius:7px;background:var(--deep);color:#FFF0CF;font-style:normal;
+  font-size:11px;display:grid;place-items:center;font-weight:900;flex:none}
+.chiprail.tight{gap:6px;padding-bottom:2px}
+.chiprail.tight .chip{padding:6px 11px;font-size:11.5px}
+.plist{display:flex;flex-direction:column;gap:6px}
+.prow{display:flex;align-items:center;gap:9px;padding:7px 9px;border:1.5px solid var(--line);background:#fff;
+  border-radius:12px;cursor:pointer;text-align:right;font-family:inherit;width:100%}
+.prow.on{border-color:var(--brass);background:#FFFBF0;box-shadow:0 0 0 2px rgba(236,133,28,.14)}
+.prow .pthumb{width:38px;height:38px;border-radius:9px;overflow:hidden;flex:none;display:grid;place-items:center;background:#F7F4EC}
+.prow .pthumb img{width:100%;height:100%;object-fit:cover}
+.prow .pthumb.art svg{width:100%;height:100%}
+.prow .grow{display:flex;flex-direction:column;gap:0;min-width:0}
+.prow .grow b{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .grow span{font-size:10.5px;color:var(--muted)}
+.prow .pprice{font-size:14px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;
+  margin-inline-start:auto;color:var(--deep)}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field.tight label{font-size:10.5px;margin-bottom:3px;font-weight:800}
+.field.tight input,.field.tight select{height:38px;font-size:13px;padding:0 10px}
+.asum{background:linear-gradient(160deg,#F7F4EC,#fff);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:10px}
+.asum .big{font-size:24px;font-weight:900;color:var(--deep);font-variant-numeric:tabular-nums;letter-spacing:.4px}
+.asum-rows{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:9px}
+.asum-rows div{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;padding:4px 0;border-bottom:1px dashed #E7E1D2}
+.asum-rows dt{color:var(--muted)}
+.asum-rows b{font-variant-numeric:tabular-nums;font-weight:900}
+.asum .more{background:none;border:0;color:var(--deep);font-weight:900;font-size:12px;padding:9px 0 0;cursor:pointer;font-family:inherit}
+.atable{margin-top:8px;max-height:190px;overflow:auto}
+.arow-t{display:flex;align-items:center;gap:8px;font-size:11.5px;padding:4px 0;border-bottom:1px solid #F2EEE4}
+.arow-t .n{width:18px;text-align:center;font-weight:900;color:var(--deep)}
+.arow-t .m{color:var(--muted)}
+.arow-t .a{margin-inline-start:auto;font-weight:900;font-variant-numeric:tabular-nums}
+.empty-sum{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+.applycta{display:flex;align-items:center;gap:10px;width:100%;background:linear-gradient(120deg,var(--deep),#0C526C);
+  color:#FFF0CF;border:0;border-radius:14px;padding:11px 13px;margin:10px 0 2px;cursor:pointer;font-family:inherit;text-align:right}
+.applycta .ic{width:32px;height:32px;border-radius:10px;background:rgba(255,240,207,.16);display:grid;place-items:center;flex:none}
+.applycta .ic svg{width:17px;height:17px}
+.applycta .grow{display:flex;flex-direction:column;gap:1px}
+.applycta .grow b{font-size:13px;font-weight:900}
+.applycta .grow span{font-size:11px;opacity:.8}
+.applycta .go{margin-inline-start:auto;font-size:18px;font-weight:900;opacity:.9}
