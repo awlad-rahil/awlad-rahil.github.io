@@ -18,7 +18,7 @@
   var DEMO_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="230"><rect width="360" height="230" fill="#0C526C"/>' +
     '<text x="180" y="96" fill="#FFF0CF" font-family="sans-serif" font-size="20" text-anchor="middle">تم التحويل بنجاح</text>' +
-    '<text x="180" y="136" fill="#EC851C" font-family="sans-serif" font-size="18" text-anchor="middle">1,540.00 ج.م</text>' +
+    '<text x="180" y="136" fill="#EC851C" font-family="sans-serif" font-size="18" text-anchor="middle">تم خصم المبلغ من الحساب</text>' +
     '<text x="180" y="176" fill="#BCE0D1" font-family="sans-serif" font-size="13" text-anchor="middle">إنستاباي · ٠١٠١٤٣١٠٤٠٤</text></svg>');
 
   function newCode() {
@@ -173,7 +173,7 @@
       var pit = ap.installments[4];
       pit.pending = true;
       db.payments.push({
-        id: uid('pay'), orderId: ap.id, customerId: ap.customerId || '', n: pit.n, amount: pit.amount,
+        id: uid('pay'), orderId: ap.id, customerId: ap.customerId || '', n: pit.n, amount: Math.max(0, pit.amount - 204),
         at: U.todayISO(), img: DEMO_IMG, status: 'pending', note: '', by: ''
       });
     }

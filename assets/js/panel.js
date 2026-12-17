@@ -66,11 +66,17 @@
     var o = DB.order(p.orderId) || { code: '—', customer: {} };
     var cust = DB.customer(p.customerId) || DB.customerByPhone(o.customer && o.customer.phone) || {};
     var nm = cust.name || (o.customer && o.customer.name) || '';
+    var it = (o.installments || []).filter(function (x) { return x.n === p.n; })[0];
+    var due = it ? +it.amount : 0;
+    var short = due - (+p.amount || 0);
     return '<div class="card pad" style="margin-bottom:10px">' +
       '<div class="between"><div class="row" style="gap:9px"><span class="avatar">' + U.initials(nm) + '</span>' +
       '<div><b class="b" style="font-size:13.5px">' + U.esc(nm) + '</b>' +
       '<div class="tiny muted">عقد ' + U.esc(o.code) + ' · قسط ' + U.ar(p.n) + ' · ' + U.dm(p.at) + '</div></div></div>' +
       '<b class="b">' + U.egp(p.amount) + '</b></div>' +
+      (short > 0
+        ? '<div class="warnbox">' + U.ic('alert') + '<span>المبلغ أقل من القسط بـ' + U.egp(short) + ' (القسط ' + U.egp(due) + ')</span></div>'
+        : (short < 0 ? '<div class="warnbox">' + U.ic('info') + '<span>المبلغ أكبر من القسط بـ' + U.egp(-short) + '</span></div>' : '')) +
       (p.img
         ? '<img class="payimg" src="' + p.img + '" data-img="' + p.id + '" alt="إثبات التحويل">'
         : '<div class="hint" style="margin-top:8px">مفيش صورة مرفقة</div>') +
@@ -301,7 +307,8 @@
       '<div class="inline-fields">' +
       '<div class="field"><label>عدد الشهور</label><select id="k_months">' + plist + '</select></div>' +
       '<div class="field"><label>نسبة الربح ٪</label><input id="k_rate" type="tel" inputmode="numeric" value="' + (st.plans[1] ? st.plans[1].rate : 18) + '"></div></div>' +
-      '<div class="field"><label>تاريخ بداية العقد</label><input id="k_start" type="date" value="' + new Date().toISOString().slice(0, 10) + '"></div>' +
+      '<div class="field"><label>تاريخ بداية العقد</label><input id="k_start" type="date" value="' + new Date().toISOString().slice(0, 10) + '">' +
+      '<div class="tiny muted" id="k_startlbl" style="margin-top:4px"></div></div>' +
       '<div class="summary" id="k_sum"></div>' +
       '<button class="btn" id="k_ok" style="margin-top:12px">' + U.ic('check') + 'إنشاء العقد وجدول الأقساط</button>' +
       '<div class="hint">الربح بيتحدد على مستوى العقد، والإجمالي ثابت من أول يوم (بيع مرابحة، مفيش فايدة على التأخير).</div>' +
@@ -311,6 +318,17 @@
     function paint() {
       var price = +num('#k_price'), down = +num('#k_down'), months = +(U.qs('#k_months').value || 12), rate = +num('#k_rate');
       var p = C.plan(price, down, months, rate);
+      if (!price) {
+        U.qs('#k_sum').innerHTML =
+          '<div><dt>المقدم</dt><b>—</b></div>' +
+          '<div><dt>المبلغ الممول</dt><b>—</b></div>' +
+          '<div><dt>ربح البيع (' + U.ar(rate) + '٪)</dt><b>—</b></div>' +
+          '<div><dt>المطلوب تقسيطه</dt><b>—</b></div>' +
+          '<div class="total"><dt>إجمالي سعر البيع</dt><b>—</b></div>' +
+          '<div class="total"><dt>القسط الشهري</dt><b>—</b></div>' +
+          '<div class="hint">اختار منتج أو اكتب سعر البيع عشان الحساب يظهر.</div>';
+        return;
+      }
       U.qs('#k_sum').innerHTML =
         '<div><dt>المقدم</dt><b>' + U.egp(p.down) + '</b></div>' +
         '<div><dt>المبلغ الممول</dt><b>' + U.egp(p.financed) + '</b></div>' +
@@ -335,6 +353,13 @@
     ['#k_price', '#k_down', '#k_rate'].forEach(function (sel) {
       U.qs(sel).addEventListener('input', paint);
     });
+    function paintDate() {
+      var v = U.qs('#k_start').value;
+      var lbl = U.qs('#k_startlbl');
+      if (lbl) lbl.textContent = v ? 'البداية: ' + U.d(new Date(v + 'T12:00:00').toISOString()) : '';
+    }
+    U.qs('#k_start').addEventListener('change', paintDate);
+    paintDate();
     U.qs('#k_cust').addEventListener('change', function () {
       U.qs('#newc').style.display = this.value === '__new' ? 'block' : 'none';
     });

@@ -687,3 +687,8 @@ select{background-image:none}
 .card .row > .grow b{white-space:normal;overflow-wrap:anywhere}
 .card .row > b{flex:none;white-space:nowrap}
 .card .row{flex-wrap:wrap}
+
+/* تنبيه فرق المبلغ في مراجعة المدفوعات */
+.warnbox{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;border-radius:12px;
+  background:#FDECE7;border:1px solid #F6C3B4;color:#B03A17;font-size:12px;font-weight:800}
+.warnbox svg{width:16px;height:16px;flex:none}

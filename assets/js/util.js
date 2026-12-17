@@ -9,8 +9,11 @@
   }
   function num(n, dec) {
     var v = Number(n || 0);
-    if (dec) return ar(v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }));
-    return ar(Math.round(v).toLocaleString('en-US'));
+    var out = dec
+      ? v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })
+      : Math.round(v).toLocaleString('en-US');
+    /* فاصل الآلاف العربي «٬» أوضح من الفاصلة العادية جنب الصفر العربي */
+    return ar(out).replace(/,/g, '\u066C');
   }
   function egp(n) {
     var v = Number(n || 0);
