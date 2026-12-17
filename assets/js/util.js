@@ -162,6 +162,8 @@
     var c = document.getElementById('sheet-card');
     if (!s || !c) return;
     c.innerHTML = '<div class="grab"></div>' + html;
+    var t = document.getElementById('toast');
+    if (t) { t.classList.remove('on'); clearTimeout(t._h); }
     s.classList.add('on');
     s.setAttribute('aria-hidden', 'false');
     s.onclick = function (e) { if (e.target === s) closeSheet(); };

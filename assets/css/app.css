@@ -661,3 +661,23 @@ select{background-image:none}
   padding:5px 11px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   border:1px solid rgba(255,240,207,.18);white-space:nowrap}
 .obchip.gold{background:var(--brass);color:#012535;border-color:transparent;font-weight:900;font-size:11.5px}
+
+/* ===== شاشات لوحة المدير والدفع ===== */
+.mrow{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow .mn{width:26px;height:26px;border-radius:9px;background:#F1EEE6;color:#0C526C;font-weight:900;
+  font-size:12px;display:grid;place-items:center;flex:none}
+.mrow .grow{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mrow .grow b{font-size:12.5px}
+.mrow .end{font-size:12.5px;font-weight:800;white-space:nowrap}
+.paynum{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F7F4EC;
+  border:1px dashed #D9D2C2;border-radius:14px;padding:10px 12px;margin:10px 0}
+.paynum b{font-size:20px;letter-spacing:1px;color:#012535}
+.upbox{display:block;border:1.5px dashed #C9C1AE;border-radius:14px;padding:16px;text-align:center;
+  color:#0C526C;font-weight:800;font-size:13px;margin:10px 0;cursor:pointer;background:#FBF9F3}
+.payimg{width:100%;height:150px;object-fit:cover;display:block;border-radius:12px;margin-top:10px;background:#F1EEE6;cursor:pointer}
+.payfull{width:100%;border-radius:14px;display:block;margin-top:8px}
+.codebox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#012535;
+  color:#FFF0CF;border-radius:16px;padding:12px 14px;margin-top:12px}
+.codebox b{font-size:24px;letter-spacing:4px;color:#FFF0CF}
+.codebox .btn.ghost{background:rgba(255,240,207,.12);border-color:rgba(255,240,207,.3);color:#FFF0CF}

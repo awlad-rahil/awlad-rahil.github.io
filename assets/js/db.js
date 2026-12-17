@@ -2,7 +2,7 @@
 (function (w) {
   'use strict';
   var U = w.U, S = w.SIRAJ, C = w.CALC;
-  var KEY = 'siraj_db_v4';
+  var KEY = 'siraj_db_v5';
   var db = null;
 
   function uid(p) { return (p || 'id') + '-' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
@@ -15,6 +15,44 @@
     return String(max + 1);
   }
 
+  var DEMO_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="230"><rect width="360" height="230" fill="#0C526C"/>' +
+    '<text x="180" y="96" fill="#FFF0CF" font-family="sans-serif" font-size="20" text-anchor="middle">تم التحويل بنجاح</text>' +
+    '<text x="180" y="136" fill="#EC851C" font-family="sans-serif" font-size="18" text-anchor="middle">1,540.00 ج.م</text>' +
+    '<text x="180" y="176" fill="#BCE0D1" font-family="sans-serif" font-size="13" text-anchor="middle">إنستاباي · ٠١٠١٤٣١٠٤٠٤</text></svg>');
+
+  function newCode() {
+    var used = {};
+    ((db && db.customers) || []).forEach(function (c) { used[c.code] = 1; });
+    var c;
+    do { c = String(Math.floor(100000 + Math.random() * 900000)); } while (used[c]);
+    return c;
+  }
+  function custFromOrder(o) {
+    var c = o.customer || {};
+    return {
+      id: uid('cus'), code: newCode(), name: c.name || '', phone: c.phone || '', city: c.city || '',
+      address: c.address || '', nid: c.nid || '', job: c.job || '', employer: c.employer || '',
+      income: +c.income || 0, createdAt: o.createdAt || U.todayISO()
+    };
+  }
+  function upgrade() {
+    if (!db) return db;
+    if (!db.customers) db.customers = [];
+    if (!db.payments) db.payments = [];
+    var st = db.settings || (db.settings = JSON.parse(JSON.stringify(S.SETTINGS)));
+    if (!st.collectionNumber) st.collectionNumber = '01014310404';
+    if (!st.adminPass) st.adminPass = '1234';
+    if (!st.adminName) st.adminName = 'محمد جمال';
+    if (!st.coupon) st.coupon = JSON.parse(JSON.stringify(S.SETTINGS.coupon));
+    (db.orders || []).forEach(function (o) {
+      var c = db.customers.filter(function (x) { return x.phone === (o.customer && o.customer.phone); })[0];
+      if (!c) { c = custFromOrder(o); db.customers.push(c); }
+      o.customerId = c.id;
+    });
+    return db;
+  }
+
   function mkOrder(o) {
     var items = (o.items && o.items.length) ? o.items : [{
       productId: o.productId, name: o.name, brand: o.brand, art: o.art, tone: o.tone,
@@ -22,7 +60,7 @@
     }];
     var price = 0;
     items.forEach(function (it) { price += (+it.price || 0) * (+it.qty || 1); });
-    var p = C.plan(price, o.downPct, o.months);
+    var p = C.plan(price, o.downPct, o.months, o.rate);
     var created = o.created || U.todayISO();
     var st = o.status || 'new';
     var inst = (st === 'approved') ? C.schedule(o.approvedAt || created, p) : [];
@@ -118,29 +156,47 @@
       { id: uid('nt'), at: day(2), to: 'customer', phone: '01155667788', title: 'طلبك تحت المراجعة', body: 'استلمنا طلبك على غسالة توشيبا ١٢ كيلو، وهنكلمك خلال ٢٤ ساعة.', read: true }
     ];
 
-    return {
+    db = {
       v: 1,
       settings: JSON.parse(JSON.stringify(S.SETTINGS)),
       products: JSON.parse(JSON.stringify(S.PRODUCTS)),
       orders: orders,
       notes: notes,
       cart: [],
-      session: null
+      session: null,
+      customers: [],
+      payments: []
     };
+    upgrade();
+    var ap = db.orders.filter(function (o) { return o.status === 'approved'; })[1];
+    if (ap && ap.installments && ap.installments[4]) {
+      var pit = ap.installments[4];
+      pit.pending = true;
+      db.payments.push({
+        id: uid('pay'), orderId: ap.id, customerId: ap.customerId || '', n: pit.n, amount: pit.amount,
+        at: U.todayISO(), img: DEMO_IMG, status: 'pending', note: '', by: ''
+      });
+    }
+    return db;
   }
 
   function load() {
     try {
-      var raw = localStorage.getItem(KEY);
-      if (raw) { db = JSON.parse(raw); if (db && db.v === 1) return db; }
+      var raw = w.Store ? w.Store.read() : JSON.parse(localStorage.getItem(KEY));
+      if (raw) { db = raw; if (db && db.v === 1) { upgrade(); return db; } }
+      var old = localStorage.getItem('siraj_db_v4');
+      if (old) { db = JSON.parse(old); if (db && db.v === 1) { upgrade(); save(); return db; } }
     } catch (e) { }
     db = seed();
     save();
     return db;
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
-    catch (e) { U.toast('مساحة التخزين على الجهاز امتلت'); return false; }
+    try {
+      var ok = w.Store ? w.Store.write(db) : (localStorage.setItem(KEY, JSON.stringify(db)), true);
+      if (!ok) { U.toast('مساحة التخزين على الجهاز امتلت'); return false; }
+      return true;
+    } catch (e) { U.toast('مساحة التخزين على الجهاز امتلت'); return false; }
   }
   function get() { return db || load(); }
 
@@ -168,6 +224,7 @@
       var o = mkOrder(data);
       if (!o.code) o.code = nextCode();
       get().orders.push(o);
+      if (!o.customerId) o.customerId = (API.ensureCustomer(o) || {}).id || '';
       o.items.forEach(function (it) {
         var pr = API.product(it.productId);
         if (pr) pr.stock = Math.max(0, (pr.stock || 0) - (+it.qty || 1));
@@ -216,6 +273,7 @@
       var o = API.order(id); if (!o) return null;
       o.status = approve ? 'approved' : 'rejected';
       o.decision = { by: by || 'محمد جمال (مدير)', at: U.todayISO(), reason: reason || '' };
+      if (approve && !o.customerId) o.customerId = (API.ensureCustomer(o) || {}).id || '';
       if (approve) {
         o.approvedAt = o.decision.at;
         o.installments = C.schedule(o.approvedAt, o.plan);
@@ -292,6 +350,103 @@
       return Object.keys(map).map(function (k) { return map[k]; })
         .sort(function (a, b) { return b.financed - a.financed; });
     },
+    ensureCustomer: function (o) {
+      var d = get();
+      if (!d.customers) d.customers = [];
+      var c = d.customers.filter(function (x) { return x.phone === (o.customer && o.customer.phone); })[0];
+      if (!c) { c = custFromOrder(o); d.customers.push(c); }
+      o.customerId = c.id;
+      return c;
+    },
+    customersList: function () { return (get().customers || []).slice(); },
+    customer: function (id) {
+      return (get().customers || []).filter(function (c) { return c.id === id || c.code === String(id); })[0];
+    },
+    customerByCode: function (code) {
+      var c = String(code || '').replace(/\D/g, '');
+      if (c.length !== 6) return null;
+      return (get().customers || []).filter(function (x) { return x.code === c; })[0] || null;
+    },
+    customerByPhone: function (ph) { return (get().customers || []).filter(function (x) { return x.phone === ph; })[0]; },
+    newCode: newCode,
+    addCustomer: function (c) {
+      var n = {
+        id: uid('cus'), code: c.code || newCode(), name: c.name || '', phone: c.phone || '',
+        city: c.city || '', address: c.address || '', nid: c.nid || '', job: c.job || '',
+        employer: c.employer || '', income: +c.income || 0, createdAt: U.todayISO()
+      };
+      get().customers.push(n);
+      save();
+      return n;
+    },
+    updateCustomer: function (id, patch) {
+      var c = API.customer(id);
+      if (c) { Object.keys(patch).forEach(function (k) { c[k] = patch[k]; }); save(); }
+      return c;
+    },
+    removeCustomer: function (id) {
+      var d = get();
+      d.customers = d.customers.filter(function (c) { return c.id !== id; });
+      save();
+    },
+    reCode: function (id) { var c = API.customer(id); if (c) { c.code = newCode(); save(); } return c; },
+    custOrders: function (id) {
+      var c = API.customer(id);
+      if (!c) return [];
+      return API.orders().filter(function (o) { return o.customerId === c.id || (o.customer && o.customer.phone === c.phone); });
+    },
+    payments: function (st) {
+      var l = (get().payments || []).slice().sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+      return st ? l.filter(function (p) { return p.status === st; }) : l;
+    },
+    pendingCount: function () { return API.payments('pending').length; },
+    requestPayment: function (orderId, n, img) {
+      var o = API.order(orderId);
+      if (!o) return null;
+      var it = (o.installments || []).filter(function (x) { return x.n === +n; })[0];
+      if (!it || it.paidAt || it.pending) return null;
+      it.pending = true;
+      var p = {
+        id: uid('pay'), orderId: o.id, customerId: o.customerId || '', n: it.n, amount: it.amount,
+        at: U.todayISO(), img: img || '', status: 'pending', note: '', by: ''
+      };
+      get().payments.push(p);
+      API.notify({ to: 'staff', title: 'عميل بيقول إنه حوّل',
+        body: o.customer.name + ' أرسل إثبات تحويل قسط ' + U.ar(it.n) + ' (' + U.egp(it.amount) + ') — محتاج مراجعة.' });
+      save();
+      return p;
+    },
+    decidePayment: function (pid, ok, note, by) {
+      var d = get();
+      var p = (d.payments || []).filter(function (x) { return x.id === pid; })[0];
+      if (!p) return null;
+      p.status = ok ? 'approved' : 'rejected';
+      p.decidedAt = U.todayISO();
+      p.by = by || (API.settings().adminName || 'محمد جمال') + ' (مدير)';
+      p.note = note || '';
+      var o = API.order(p.orderId);
+      var it = o && (o.installments || []).filter(function (x) { return x.n === p.n; })[0];
+      if (it) {
+        it.pending = false;
+        if (ok) { it.paidAt = U.todayISO(); it.method = 'تحويل'; it.paymentId = p.id; }
+      }
+      if (o) {
+        API.notify(ok
+          ? { to: 'customer', phone: o.customer.phone, title: 'اتأكد تحويلك',
+              body: 'استلمنا قسط ' + U.ar(p.n) + ' من طلب ' + o.code + ' (' + U.egp(p.amount) + '). شكرًا لك.' }
+          : { to: 'customer', phone: o.customer.phone, title: 'التحويل محتاج مراجعة',
+              body: 'صورة التحويل لقسط ' + U.ar(p.n) + ' من طلب ' + o.code + ' مش واضحة. كلمنا على ' + (API.settings().collectionNumber || '') + '.' });
+      }
+      save();
+      return p;
+    },
+    saveSettings: function (patch) {
+      var st = API.settings();
+      Object.keys(patch).forEach(function (k) { st[k] = patch[k]; });
+      save();
+      return st;
+    },
+    exportJSON: function () { return JSON.stringify(get(), null, 1); },
     session: function () { return get().session; },
     setSession: function (s) { get().session = s; save(); },
     reset: function () { db = seed(); save(); }

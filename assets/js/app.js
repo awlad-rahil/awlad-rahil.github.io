@@ -39,7 +39,7 @@
     }
     var right = '';
     if (isAdmin) {
-      right += '<span class="demo-tag">نسخة تجريبية</span>';
+      right += '<span class="demo-tag">' + U.esc((DB.settings().adminName || 'محمد جمال')) + '</span>';
       right += '<button class="iconbtn" data-go="#/notes">' + U.ic('bell') + (unread ? '<i class="dot"></i>' : '') + '</button>';
     } else {
       if (opts.search !== false && !opts.back) {
@@ -103,8 +103,7 @@
     /* منطقة المحل محتاجة دور موظف أو مدير */
     if (parts[0] === 'admin') {
       if (!s || (s.role !== 'staff' && s.role !== 'manager')) {
-        if (path !== '/enter') { location.replace('#/enter'); }
-        return;
+        return (w.ADM && w.ADM.login) ? w.ADM.login() : null;
       }
       return adminRoute(parts.slice(1), path);
     }
@@ -135,12 +134,21 @@
     var A = w.ADM;
     var s = session();
     if (!parts.length) return A.dash();
+    /* أول دخول: لازم تغيير كلمة السر الافتراضية قبل أي شاشة */
+    if (String((DB.settings() || {}).adminPass || '') === '1234' && parts[0] !== 'setpass') {
+      return A.setpass ? A.setpass() : A.dash();
+    }
     switch (parts[0]) {
       case 'orders': return parts[1] ? A.order(parts[1]) : A.orders();
       case 'order': return parts[1] ? A.order(parts[1]) : A.orders();
       case 'products': return A.products();
       case 'customers': return parts[1] ? A.customer(parts[1]) : A.customers();
+      case 'customer': return parts[1] ? A.customer(parts[1]) : A.customers();
+      case 'setpass': return A.setpass ? A.setpass() : A.dash();
       case 'collect': return A.collect();
+      case 'payments': return A.payments();
+      case 'contracts': return A.contracts();
+      case 'contract': return A.contractNew(parts[1] || '');
       case 'reports': return A.reports();
       case 'settings': return A.settings();
       case 'more': return A.more();

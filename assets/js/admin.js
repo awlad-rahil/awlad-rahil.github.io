@@ -31,6 +31,8 @@
   /* ================= لوحة ================= */
   function dash() {
     var orders = DB.orders();
+    var pays = DB.payments('pending');
+    var paysAmt = pays.reduce(function (a, x) { return a + (+x.amount || 0); }, 0);
     var pend = orders.filter(function (o) { return o.status === 'new' || o.status === 'review'; });
     var inst = allInst();
     var mk = U.monthKey(U.todayISO());
@@ -56,6 +58,10 @@
       '<div class="kpi"><span>مبيعات الشهر</span><b>' + U.egp(salesMonth) + '</b><small>بسعر البيع الكلي</small></div>' +
       '</div>' +
 
+      (pays.length ? '<div class="card pad" style="margin-top:10px" data-go="#/admin/payments">' +
+        '<div class="between"><div><b class="b">' + U.ar(pays.length) + ' تحويل مستني مراجعة</b>' +
+        '<div class="tiny muted">' + U.egp(paysAmt) + ' · العميل بيقول إنه حوّل</div></div>' +
+        '<span class="pill gold">راجع</span></div></div>' : '') +
       '<div class="sechead"><h2 class="h2">محتاج قرار</h2><button class="more" data-go="#/admin/orders">كل الطلبات</button></div>' +
       (pend.length ? '<div class="card pad">' + pend.slice(0, 4).map(function (o) {
         return '<div class="lrow" data-go="#/admin/order/' + o.id + '">' +
@@ -138,10 +144,10 @@
       '<div class="card pad" style="margin-top:12px">' +
       '<div class="row"><span class="avatar">' + U.initials(c.name) + '</span><div class="grow">' +
       '<b class="b">' + U.esc(c.job || '—') + '</b><span class="tiny muted">' + U.esc(c.employer || '') + '</span></div>' +
-      '<span class="pill">' + U.ar(c.phone) + '</span></div>' +
+      '<span class="pill">' + U.esc(c.phone) + '</span></div>' +
       '<div class="hr"></div>' +
       '<div class="summary">' +
-      '<div><dt>الرقم القومي</dt><b class="mono">' + U.ar(c.nid) + '</b></div>' +
+      '<div><dt>الرقم القومي</dt><b class="mono">' + U.esc(c.nid) + '</b></div>' +
       '<div><dt>المدينة</dt><b>' + U.esc(c.city) + '</b></div>' +
       '<div><dt>العنوان</dt><b style="max-width:60%">' + U.esc(c.address) + '</b></div>' +
       '<div><dt>الدخل الشهري</dt><b>' + U.egp(c.income) + '</b></div>' +
@@ -170,7 +176,7 @@
         return '<div class="lrow"><span class="ic">' + U.ic('file') + '</span><span class="grow"><b>' + U.esc(d.kind || d.name) + '</b><span>' + U.esc(d.name) + '</span></span><span class="pill ok">مرفوع</span></div>';
       }).join('') : '<div class="tiny muted">مفيش مستندات مرفوعة.</div>') +
       (o.guarantor ? '<div class="hr"></div><div class="tiny muted">الضامن</div><div class="row" style="margin-top:6px"><span class="avatar">' + U.initials(o.guarantor.name) + '</span>' +
-        '<div class="grow"><b class="b">' + U.esc(o.guarantor.name) + '</b><span class="tiny muted">' + U.esc(o.guarantor.relation || '') + ' · ' + U.ar(o.guarantor.phone || '') + '</span></div></div>' : '') +
+        '<div class="grow"><b class="b">' + U.esc(o.guarantor.name) + '</b><span class="tiny muted">' + U.esc(o.guarantor.relation || '') + ' · ' + U.esc(o.guarantor.phone || '') + '</span></div></div>' : '') +
       '</div>';
 
     if (o.status === 'new' || o.status === 'review') {
@@ -331,7 +337,7 @@
       '<div class="card pad" style="margin-top:12px">' + (list.length ? list.map(function (c) {
         return '<div class="lrow" data-go="#/admin/customer/' + encodeURIComponent(c.phone) + '">' +
           '<span class="avatar">' + U.initials(c.name) + '</span>' +
-          '<span class="grow"><b>' + U.esc(c.name) + '</b><span>' + U.ar(c.phone) + ' · ' + U.esc(c.city || '') + '</span></span>' +
+          '<span class="grow"><b>' + U.esc(c.name) + '</b><span>' + U.esc(c.phone) + ' · ' + U.esc(c.city || '') + '</span></span>' +
           '<span class="end">' + U.egp(c.financed) + (c.overdue ? '<span class="tiny" style="color:var(--bad)">متأخر ' + U.ar(c.overdue) + '</span>' : '') + '</span></div>';
       }).join('') : '<div class="empty">' + U.ic('users') + 'مفيش عملاء بعد.</div>') + '</div></div>';
     App.shell('admin', '#/admin/customers', html, { back: '#/admin/more' });
@@ -349,7 +355,7 @@
     var html = '<div class="wrap" style="padding-top:14px">' +
       '<div class="row" style="gap:11px"><span class="avatar" style="width:52px;height:52px;font-size:18px">' + U.initials(c.name) + '</span>' +
       '<div class="grow"><h1 class="h1" style="font-size:18px">' + U.esc(c.name) + '</h1>' +
-      '<p class="sub">' + U.esc(c.job || '') + ' · ' + U.ar(c.phone) + '</p></div></div>' +
+      '<p class="sub">' + U.esc(c.job || '') + ' · ' + U.esc(c.phone) + '</p></div></div>' +
       '<div class="kpis" style="margin-top:12px">' +
       '<div class="kpi"><span>إجمالي التعاقدات</span><b>' + U.egp(financed) + '</b></div>' +
       '<div class="kpi"><span>اتدفع</span><b>' + U.egp(paid) + '</b></div>' +

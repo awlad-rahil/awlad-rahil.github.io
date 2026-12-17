@@ -20,7 +20,7 @@
     return S.SETTINGS;
   }
 
-  function plan(price, downPct, months) {
+  function plan(price, downPct, months, rateOverride) {
     var st = settings();
     var cash = Math.max(0, Math.round(+price || 0));
     var pct = Math.min(Math.max(+downPct || 0, 0), 90);
@@ -29,6 +29,7 @@
     var financed = cash - down;
     var rate = 0;
     (st.plans || []).forEach(function (p) { if (+p.months === n) rate = +p.rate; });
+    if (rateOverride != null && rateOverride !== '' && !isNaN(+rateOverride)) rate = +rateOverride;
     var profit = Math.round(financed * rate / 100);
     var total = cash + profit;
     var payable = Math.max(0, total - down);

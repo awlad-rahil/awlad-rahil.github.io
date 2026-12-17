@@ -684,6 +684,88 @@
     return true;
   }
 
+  /* تصغير صورة التحويل قبل التخزين */
+  function shrink(file, cb) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var w = img.width, h = img.height, max = 900;
+        if (w > max || h > max) { var r = Math.min(max / w, max / h); w = Math.round(w * r); h = Math.round(h * r); }
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        cb(cv.toDataURL('image/jpeg', 0.62));
+      };
+      img.onerror = function () { cb(''); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+
+  /* جدول شهور العقد: الشهور بالعربي + ✓ للمدفوع + زرار «دفعت» */
+  function contractCard(o) {
+    var st = C.orderStats(o);
+    var rows = (o.installments || []).map(function (it) {
+      var late = !it.paidAt && !it.pending && new Date(it.due).getTime() < Date.now() - 86400000;
+      var badge = it.paidAt ? '<span class="pill ok">مدفوع ✓</span>'
+        : it.pending ? '<span class="pill gold">قيد المراجعة</span>'
+          : late ? '<span class="pill bad">متأخر</span>' : '<span class="pill grey">مستحق</span>';
+      var btn = (!it.paidAt && !it.pending)
+        ? '<button class="btn xs" data-pay="' + o.id + '|' + it.n + '">دفعت</button>' : '';
+      return '<div class="mrow">' +
+        '<span class="mn">' + U.ar(it.n) + '</span>' +
+        '<span class="grow"><b>' + U.monthLabel(U.monthKey(it.due)) + '</b>' +
+        '<span class="tiny muted">استحقاق ' + U.d(it.due) + '</span></span>' +
+        '<span class="end mono">' + U.num(it.amount) + '</span>' + badge + btn + '</div>';
+    }).join('');
+    var title = o.itemsCount > 1 ? (o.items[0].name + ' + ' + U.ar(o.itemsCount - 1)) : o.items[0].name;
+    return '<div class="card pad" style="margin-bottom:10px">' +
+      '<div class="between"><div><b class="b" style="font-size:13.5px">' + U.esc(title) + '</b>' +
+      '<div class="tiny muted mono">عقد ' + U.esc(o.code) + ' · قسط ' + U.egp(o.plan.monthly) + ' × ' + U.ar(o.plan.months) + '</div></div>' +
+      '<span class="tiny muted">اتدفع ' + U.egp(st.paid) + ' / ' + U.egp(st.payable) + '</span></div>' +
+      '<div class="hr"></div>' + rows + '</div>';
+  }
+
+  /* شاشة «دفعت»: رقم التحصيل + صورة التحويل */
+  function paySheet(orderId, n) {
+    var o = DB.order(orderId);
+    if (!o) return;
+    var it = (o.installments || []).filter(function (x) { return x.n === +n; })[0];
+    if (!it) return;
+    var num = S().collectionNumber || S().phone;
+    U.sheet('<h3>سداد قسط ' + U.ar(it.n) + '</h3>' +
+      '<p class="sub" style="margin:4px 0 10px">حوّل ' + U.egp(it.amount) + ' على رقم التحصيل، وبعدها ارفع صورة التحويل عشان المدير يراجعها.</p>' +
+      '<div class="paynum"><span><span class="tiny muted" style="display:block">رقم التحصيل (فودافون كاش / إنستاباي)</span>' +
+      '<b class="mono">' + U.esc(num) + '</b></span>' +
+      '<button class="btn xs ghost" id="cpnum">نسخ</button></div>' +
+      '<div class="hint">اكتب في ملاحظات التحويل: عقد ' + U.esc(o.code) + ' — قسط ' + U.ar(it.n) + '</div>' +
+      '<label class="upbox" for="pimg"><input id="pimg" type="file" accept="image/*" hidden>' +
+      '<span id="pimglbl">ارفع صورة التحويل</span></label>' +
+      '<button class="btn" id="psend" style="margin-top:6px">' + U.ic('check') + 'أرسلت التحويل</button>' +
+      '<div class="tiny muted" style="margin-top:8px;text-align:center">التعليم بيتم من الإدارة بعد ما تتأكد من التحويل.</div>');
+    var data = '';
+    U.qs('#cpnum').addEventListener('click', function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(num);
+      U.toast('اتنسخ الرقم');
+    });
+    U.qs('#pimg').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      shrink(f, function (d) {
+        data = d;
+        U.qs('#pimglbl').textContent = d ? 'تم اختيار الصورة ✓' : 'الصورة مش مقروءة، جرّب تانية';
+      });
+    });
+    U.qs('#psend').addEventListener('click', function () {
+      if (!data) return U.toast('ارفع صورة التحويل الأول');
+      DB.requestPayment(o.id, it.n, data);
+      U.closeSheet();
+      U.toast('استلمنا طلبك، وهنراجعه ونأكدلك');
+      App.render();
+    });
+  }
+
   function orders() {
     var ph = App.phone();
     var mine = ph ? DB.ordersByPhone(ph) : [];
@@ -707,6 +789,13 @@
           '<div><span>إجمالي متبقي</span><b>' + U.egp(best.s.remaining) + '</b></div>' +
           '</div></div>';
       }
+    }
+
+    var payBlock = '';
+    if (approved.length) {
+      payBlock = '<div class="sechead" style="margin-top:16px"><h2 class="h2">جدول الأقساط</h2>' +
+        '<span class="tiny muted">التعليم من الإدارة بس</span></div>' +
+        approved.map(contractCard).join('');
     }
 
     var cards = list.map(function (o) {
@@ -733,14 +822,13 @@
     var body;
     if (!ph) {
       body = '<div class="card pad" style="margin-top:12px"><b class="b">طلباتي</b>' +
-        '<p class="sub" style="margin:4px 0 10px">اكتب رقم الموبايل اللي قدّمت بيه الطلب.</p>' +
-        '<div class="fld"><input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" value="' + U.esc(ph) + '"></div>' +
-        '<button class="btn" id="phGo">دخول</button></div>';
+        '<p class="sub" style="margin:4px 0 10px">ادخل بكود العميل (٦ أرقام) عشان تشوف أقساطك وتدفع.</p>' +
+        '<button class="btn" data-go="#/enter">دخول بكود العميل</button></div>';
     } else {
       body = '<div class="tabs">' + [['all', 'الكل'], ['active', 'جاري'], ['done', 'مكتمل'], ['cancel', 'ملغي']].map(function (t) {
         return '<button class="tab' + (ordTab === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>' +
-        nextCard +
+        nextCard + payBlock +
         (list.length ? cards : '<div class="empty">' + U.ic('receipt') + 'مفيش طلبات في التبويب ده.</div>') +
         '<div class="card pad small" style="margin-top:12px">' + U.ic('shield') + ' ضمان سنة على كل جهاز · استبدال خلال ١٤ يوم · توصيل وتركيب مجاني داخل الزقازيق.</div>' +
         '<div class="card pad" style="margin-top:10px"><div class="between"><div><b class="b">عندك مشكلة في طلب؟</b>' +
@@ -765,6 +853,12 @@
     });
     U.qsa('[data-ot]').forEach(function (b) {
       b.addEventListener('click', function () { orderSheet(DB.order(b.getAttribute('data-ot')), 't'); });
+    });
+    U.qsa('[data-pay]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = b.getAttribute('data-pay').split('|');
+        paySheet(p[0], +p[1]);
+      });
     });
     bindGo();
   }
@@ -916,23 +1010,30 @@
     var html = '<div class="gate">' +
       '<img class="gatelogo" src="./assets/img/icon-512.png" alt="' + U.esc(s.shop) + '">' +
       '<h1>' + U.esc(s.shop) + '</h1>' +
-      '<p>' + U.esc(s.tagline) + ' · نسخة تجريبية</p>' +
-      '<div class="doors">' +
-      '<button class="door" data-role="manager"><span class="ic">' + U.ic('shield') + '</span>' +
-      '<span class="grow"><b>مدير المحل</b><span>محمد جمال · كل الصلاحيات</span></span><span class="go">' + U.ic('chev') + '</span></button>' +
-      '<button class="door" data-role="staff"><span class="ic">' + U.ic('users') + '</span>' +
-      '<span class="grow"><b>موظف</b><span>طلبات وتحصيل من غير إعدادات</span></span><span class="go">' + U.ic('chev') + '</span></button>' +
-      '</div>' +
-      '<div class="inline-fields" style="margin-top:4px"><button class="btn ghost" data-go="#/">رجوع للمتجر</button></div>' +
-      '<div class="foot">الدخول بالأدوار بدون كلمة سر لحد ما نركّب الحسابات.</div></div>';
+      '<p>' + U.esc(s.tagline) + '</p>' +
+      '<div class="card pad" style="margin-top:8px;width:100%">' +
+      '<b class="b">دخول العميل</b>' +
+      '<p class="sub" style="margin:4px 0 10px">اكتب كود العميل (٦ أرقام) اللي استلمته من المحل.</p>' +
+      '<div class="fld"><input id="ccode" type="tel" inputmode="numeric" maxlength="6" placeholder="٠٠٠٠٠٠" ' +
+      'style="letter-spacing:8px;text-align:center;font-size:22px;font-weight:900"></div>' +
+      '<button class="btn" id="cgo">دخول</button>' +
+      '<div class="hint">الكود بيوصلك مع أول عقد. لو مش معاك، كلمنا على ' + U.ar(s.collectionNumber || s.phone) + '.</div></div>' +
+      '<div class="inline-fields" style="margin-top:4px"><button class="btn ghost" data-go="#/">رجوع للمتجر</button>' +
+      '<button class="btn ghost" data-go="#/admin">دخول الإدارة</button></div>' +
+      '<div class="foot">لوحة الإدارة محمية بكلمة سر — للمدير بس.</div></div>';
     App.shell('shop', '', html, { nav: false });
-    U.qsa('[data-role]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var role = b.getAttribute('data-role');
-        DB.setSession({ role: role, name: role === 'manager' ? 'محمد جمال (مدير)' : 'أ. سارة (موظف)' });
-        App.go('#/admin');
-      });
-    });
+    var go = function () {
+      var v = (U.qs('#ccode').value || '').replace(/\D/g, '');
+      if (v.length !== 6) return U.toast('الكود ٦ أرقام');
+      var c = DB.customerByCode(v);
+      if (!c) return U.toast('الكود مش موجود — كلمنا على ' + U.ar(S().collectionNumber || S().phone));
+      DB.setSession({ role: 'customer', customerId: c.id, name: c.name });
+      App.setPhone(c.phone || '');
+      U.toast('أهلاً ' + String(c.name).split(' ')[0]);
+      App.go('#/orders');
+    };
+    U.qs('#cgo').addEventListener('click', go);
+    U.qs('#ccode').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
     bindGo();
   }
 
