@@ -871,3 +871,26 @@ select{background-image:none}
 .demobar b{font-size:12px;font-weight:900;color:#6B4700}
 .demobar span{font-size:10.5px;color:#8A6A22;line-height:1.5}
 i.pill.demo{font-style:normal;display:inline-block;width:auto;flex:none}
+
+/* ---------- كارت إعلان الشريك ---------- */
+.adcard{display:block;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  box-shadow:var(--shadow);margin:16px 0 4px;text-decoration:none;color:inherit;max-width:560px}
+.adtop{display:block;height:6px;background:linear-gradient(90deg,#012535,#0C526C,#EC8516)}
+.adbody{display:flex;flex-direction:column;gap:10px;padding:14px 15px 13px}
+.adtag{align-self:flex-start;background:#FFF0CF;color:#0C526C;font-size:10.5px;font-weight:900;
+  padding:3px 10px;border-radius:99px}
+.adhead{display:flex;align-items:center;gap:11px}
+.adlogo{width:54px;height:54px;border-radius:14px;border:1px solid #EDE7D8;background:#fff;
+  display:grid;place-items:center;flex:none;padding:6px}
+.adlogo img{max-width:100%;max-height:100%;object-fit:contain}
+.adname{display:flex;flex-direction:column;gap:2px;min-width:0}
+.adname b{font-size:17px;font-weight:900;color:var(--deep)}
+.adname span{font-size:11.5px;color:#5E6B65}
+.adchips{display:flex;gap:6px;flex-wrap:wrap}
+.adchip{font-size:10.5px;font-weight:800;color:#0C526C;background:#EDF4F8;border-radius:99px;padding:4px 10px}
+.adchip.on{background:#FFF0CF;color:#8A5A00}
+.adcta{display:block;text-align:center;background:linear-gradient(90deg,#EC8516,#E95E27);color:#fff;
+  font-size:13.5px;font-weight:900;border-radius:12px;padding:11px 14px;margin-top:2px}
+.adcredit{font-size:10px;color:#9AA5A0;text-align:center;border-top:1px solid #F2EEE4;padding-top:8px}
+.adcredit span{unicode-bidi:isolate;direction:ltr;display:inline-block}
+@media(min-width:760px){.adcard{max-width:420px}}

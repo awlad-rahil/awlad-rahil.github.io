@@ -151,6 +151,7 @@
       '</div>' +
 
       brandRail() +
+      adCard() +
       '<div class="sechead"><h2 class="h2">الأكثر طلبًا</h2>' +
       '<span class="tiny muted">' + U.ar(prods.length) + ' منتج · <button class="more" data-go="#/c/appliances">عرض الكل ›</button></span></div>' +
       '<div class="rail">' + hot.map(rcard).join('') + '</div>' +
@@ -221,6 +222,21 @@
   }
 
   /* ================= قسم ================= */
+  function adCard() {
+    return '<a class="adcard" href="https://omargroup-eg.github.io/" target="_blank" rel="noopener noreferrer">' +
+      '<span class="adtop"></span>' +
+      '<span class="adbody">' +
+      '<span class="adtag">إعلان شريك</span>' +
+      '<span class="adhead"><span class="adlogo"><img src="./images/omar-emblem.svg" alt="عمر جروب" loading="lazy"></span>' +
+      '<span class="adname"><b>عمر جروب</b><span>شحن رصيد · فواتير · تحويل فلوس · أجهزة</span></span></span>' +
+      '<span class="adchips">' +
+      '<span class="adchip on">شحن رصيد</span><span class="adchip">فواتير</span>' +
+      '<span class="adchip">تحويل فلوس</span><span class="adchip">أجهزة</span></span>' +
+      '<span class="adcta">افتح موقع عمر جروب</span>' +
+      '<span class="adcredit">تم التنفيذ بواسطة <span dir="ltr">Mr: Muhammad Ashraf — 01287479146</span></span>' +
+      '</span></a>';
+  }
+
   function brandRail() {
     var bs = (w.SIRAJ.BRANDS || []).filter(function (b) { return b.logo; });
     if (!bs.length) return '';
