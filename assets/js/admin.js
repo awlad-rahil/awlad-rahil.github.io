@@ -67,7 +67,7 @@
         return '<div class="lrow" data-go="#/admin/order/' + o.id + '">' +
           '<span class="avatar">' + U.initials(o.customer.name) + '</span>' +
           '<span class="grow"><b>' + U.esc(o.customer.name) + '</b><span>' + U.esc(o.item.name) + '</span></span>' +
-          '<span class="end">' + U.egp(o.plan.monthly) + '<span class="tiny muted"> · ' + U.ar(o.plan.months) + ' شهر</span></span></div>';
+          '<span class="end num-m">' + U.egp(o.plan.monthly) + '</span><span class="tiny muted" style="white-space:nowrap"> × ' + U.ar(o.plan.months) + ' شهر</span></div>';
       }).join('') + '</div>' : '<div class="empty">' + U.ic('check') + 'مفيش طلبات مستنية.</div>') +
 
       '<div class="sechead"><h2 class="h2">مستحق الشهر</h2><button class="more" data-go="#/admin/collect">التحصيل</button></div>' +
@@ -103,7 +103,7 @@
           '<div class="tiny muted">' + U.esc(o.item.name) + '</div></div></div>' + pill(o.status) + '</div>' +
           '<div class="hr"></div>' +
           '<div class="between"><span class="tiny muted mono">' + o.code + ' · ' + U.dm(o.createdAt) + '</span>' +
-          '<span class="b" style="font-size:13px">' + U.egp(o.plan.monthly) + ' <span class="tiny muted">· ' + U.ar(o.plan.months) + ' شهر</span></span></div>' +
+          '<span class="b num-m">' + U.egp(o.plan.monthly) + '</span><span class="tiny muted" style="white-space:nowrap"> × ' + U.ar(o.plan.months) + ' شهر</span></div>' +
           (st.overdue ? '<div class="tiny" style="color:var(--bad);margin-top:4px">متأخر ' + U.ar(st.overdue) + ' قسط</div>' : '') +
           '</div>';
       }).join('') : '<div class="empty">' + U.ic('receipt') + 'مفيش طلبات في القسم ده.</div>';

@@ -84,7 +84,8 @@
 
       '<div class="astep"><i>٣</i>المقدم والشهور</div>' +
       '<div class="agrid">' +
-      '<div class="field tight"><label>المقدم (ج.م)</label><input id="a_down" type="tel" inputmode="numeric" value="' + (st.down || '') + '"></div>' +
+      '<div class="field tight"><label>المقدم</label><input id="a_down" type="tel" inputmode="numeric" value="' + (st.down || '') + '">' +
+      '<div class="echonum" id="a_echo">' + (st.down ? U.egp(st.down) : '—') + '</div></div>' +
       '<div class="field tight"><label>عدد الشهور</label><select id="a_months">' + plans().map(function (x) {
         return '<option value="' + x.months + '"' + (+x.months === +st.months ? ' selected' : '') + '>' + U.ar(x.months) + ' شهر</option>';
       }).join('') + '</select></div></div>' +
@@ -104,9 +105,13 @@
 
     App.shell('shop', '#/orders', html, { back: '#/', title: 'طلب تقسيط', sub: '٤ خطوات · دقيقة واحدة', cart: false });
 
+    function echoDown() {
+      var e = U.qs('#a_echo');
+      if (e) e.textContent = st.down ? U.egp(st.down) : '—';
+    }
     function repaintSum() {
       U.qs('#asum').innerHTML = summary();
-      bindTable();
+      bindTable(); echoDown();
     }
     function bindTable() {
       var t = U.qs('#a_tbl');

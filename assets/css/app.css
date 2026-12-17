@@ -746,3 +746,4 @@ select{background-image:none}
 .applycta .grow b{font-size:13px;font-weight:900}
 .applycta .grow span{font-size:11px;opacity:.8}
 .applycta .go{margin-inline-start:auto;font-size:18px;font-weight:900;opacity:.9}
+.echonum{margin-top:3px;font-size:12px;font-weight:900;color:var(--deep);font-variant-numeric:tabular-nums}
