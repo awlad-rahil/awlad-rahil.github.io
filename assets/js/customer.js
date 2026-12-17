@@ -723,7 +723,7 @@
     return '<div class="card pad" style="margin-bottom:10px">' +
       '<div class="between"><div><b class="b" style="font-size:13.5px">' + U.esc(title) + '</b>' +
       '<div class="tiny muted mono">عقد ' + U.esc(o.code) + ' · قسط ' + U.egp(o.plan.monthly) + ' × ' + U.ar(o.plan.months) + '</div></div>' +
-      '<span class="tiny muted">اتدفع ' + U.egp(st.paid) + ' / ' + U.egp(st.payable) + '</span></div>' +
+      '<span class="tiny muted">اتدفع ' + U.num(st.paid) + ' من ' + U.num(st.payable) + '</span></div>' +
       '<div class="hr"></div>' + rows + '</div>';
   }
 
