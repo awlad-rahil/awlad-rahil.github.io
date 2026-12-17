@@ -3,7 +3,7 @@
    ونضيف RAHIL_PUSH / RAHIL_SUBSCRIBE في ملف firebase.js — من غير أي تغيير في باقي الكود. */
 (function (w) {
   'use strict';
-  var KEY = 'siraj_db_v5';
+  var KEY = 'rahil_db_v7';
   var cfg = w.RAHIL_STORE || {};
 
   var Store = {
