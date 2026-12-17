@@ -107,3 +107,42 @@ window.SIRAJ.PRODUCTS = [
     price: 5700, old: 6200, disc: 8, rate: 4.6, rc: 38, stock: 11, hot: 1, art: 'bed', tone: 3,
     specs: [['القطع', '٤ قطع'], ['الخامة', 'جاكار'], ['الغسيل', 'ماكينة'], ['الألوان', '٣ ألوان']] }
 ];
+
+/* ===== الكتالوج الحقيقي (assets/js/catalog.js) — بياخد الأولوية على الداتا التجريبية ===== */
+(function () {
+  var C = window.SIRAJ.CATALOG;
+  if (!C || !C.products || !C.products.length) return;
+  var byBrand = {};
+  (C.brands || []).forEach(function (b) { byBrand[b.id] = b; });
+
+  var cats = (C.categories || []).map(function (c) {
+    return { id: c.id, name: c.name, short: c.name, ic: 'plug', subs: ['الكل'] };
+  });
+  /* السجاد والمفارش: محمد بيبيعهم بنفسه — الأقسام ظاهرة و«قريباً» لحد ما صورهم وأسعارهم توصل */
+  ['carpets', 'bedding'].forEach(function (id) {
+    if (!cats.filter(function (c) { return c.id === id; }).length) {
+      cats.push({ id: id, name: id === 'carpets' ? 'سجاد' : 'مفارش',
+        short: id === 'carpets' ? 'سجاد' : 'مفارش', ic: id === 'carpets' ? 'carpet' : 'bed',
+        subs: ['الكل'], soon: true });
+    }
+  });
+  window.SIRAJ.CATS = cats;
+  window.SIRAJ.BRANDS = C.brands || [];
+
+  window.SIRAJ.PRODUCTS = C.products.map(function (p, i) {
+    var b = byBrand[p.brand] || {};
+    return {
+      id: p.id, cat: p.category, sub: '', name: p.name,
+      brand: b.name_ar || b.name_en || p.brand, brandId: p.brand, model: p.model || '',
+      price: +p.cash || 0, old: 0, disc: 0, rate: 0, rc: 0, stock: 3,
+      hot: i < 8 ? 1 : 0, img: p.image, art: 'box', tone: i % 4,
+      source: p.source || '', sourceUrl: p.source_url || '',
+      specs: [['الموديل', p.model || '—'], ['الماركة', b.name_ar || p.brand],
+        ['سعر الكاش', String(p.cash || 0) + ' ج.م']]
+    };
+  });
+
+  /* خلفية الديسكتوب: ٤ صور منتجات حقيقية */
+  var picks = window.SIRAJ.PRODUCTS.filter(function (p) { return p.img; }).slice(0, 4);
+  window.SIRAJ.BG_PHOTOS = picks.map(function (p) { return './' + p.img; });
+})();

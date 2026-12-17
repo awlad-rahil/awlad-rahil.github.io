@@ -47,10 +47,15 @@
     return '<div class="inst"><span>قسط ' + U.ar(m.months) + ' شهر</span><b>' + U.egp(m.monthly) + '</b></div>';
   }
 
+  function artOf(p) {
+    if (p.img) return '<img class="pimg" src="./' + U.esc(String(p.img).replace(/^\.\//, '')) + '" alt="' + U.esc(p.name) + '" loading="lazy">';
+    return U.artSVG(p.art, p.tone);
+  }
+
   function gcard(p) {
     var m = C.plan(p.price, S().defaultDownPct || 20, S().defaultMonths || 12);
     return '<div class="gcard" data-go="#/p/' + p.id + '">' +
-      '<div class="art">' + U.artSVG(p.art, p.tone) +
+      '<div class="art">' + artOf(p) +
       (p.disc ? '<span class="disc">خصم ' + U.ar(p.disc) + '٪</span>' : '') +
       '<button class="fav" data-fav="' + p.id + '" aria-label="المفضلة">' + U.ic('heart') + '</button>' +
       '</div>' +
@@ -67,7 +72,7 @@
   function rcard(p) {
     var m = C.plan(p.price, S().defaultDownPct || 20, S().defaultMonths || 12);
     return '<div class="rcard" data-go="#/p/' + p.id + '">' +
-      '<div class="art">' + U.artSVG(p.art, p.tone) +
+      '<div class="art">' + artOf(p) +
       (p.disc ? '<span class="disc">خصم ' + U.ar(p.disc) + '٪</span>' : '') + '</div>' +
       '<div class="body">' +
       '<span class="br">' + U.esc(p.brand) + '</span>' +
@@ -210,6 +215,12 @@
   }
 
   /* ================= قسم ================= */
+  function soonCard(cat) {
+    return '<div class="sooncard"><b>قريباً</b>' +
+      '<span>' + U.esc(cat.name) + ' هتنزل على الموقع قريب — بنجهز الصور والأسعار.</span>' +
+      '<span class="tiny muted">لو محتاج حاجة منهم دلوقتي كلمنا على ' + U.esc(DB.settings().phone || '') + '</span></div>';
+  }
+
   function category(catId) {
     var cat = w.SIRAJ.CATS.filter(function (c) { return c.id === catId; })[0] || w.SIRAJ.CATS[0];
     if (!catState.cat || catState.cat !== cat.id) catState = { cat: cat.id, sort: 'new', only: '', months: 12, sub: 'الكل' };
@@ -232,7 +243,7 @@
       var box = U.qs('#plist');
       if (!box) return;
       box.innerHTML = arr.length ? arr.map(gcard).join('')
-        : '<div class="empty">' + U.ic('box') + 'مفيش منتجات بالفلتر ده.</div>';
+        : (cat.soon ? soonCard(cat) : '<div class="empty">' + U.ic('box') + 'مفيش منتجات بالفلتر ده.</div>');
       var cnt = U.qs('#pcount');
       if (cnt) cnt.textContent = U.ar(arr.length);
       bindAdds();

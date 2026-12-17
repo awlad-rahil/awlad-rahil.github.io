@@ -812,3 +812,12 @@ select{background-image:none}
   .apply .asum-rows{grid-template-columns:1fr 1fr}
   .apply .astep{margin-top:18px}
 }
+
+/* صور المنتجات الحقيقية */
+.gcard .art,.rcard .art{background:#fff}
+.pimg{width:100%;height:100%;object-fit:contain;display:block;padding:6px;background:#fff}
+.gcard .art .pimg{border-radius:0}
+.sooncard{grid-column:1/-1;background:linear-gradient(160deg,#F7F4EC,#fff);border:1px dashed #D9D2C2;
+  border-radius:18px;padding:26px 18px;text-align:center;display:flex;flex-direction:column;gap:8px}
+.sooncard b{font-size:20px;font-weight:900;color:var(--deep)}
+.sooncard span{font-size:12.5px;color:#5E6B65;line-height:1.7}
