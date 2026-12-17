@@ -836,7 +836,7 @@ select{background-image:none}
   mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)}
 .brrow>*{scroll-snap-align:start}
 .brrow::-webkit-scrollbar{display:none}
-.brchip{flex:none;width:62px;height:42px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;
+.brchip{flex:none;width:62px;height:42px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;padding:4px;box-sizing:border-box;
   display:grid;place-items:center;padding:6px}
 .brchip img{max-width:100%;max-height:100%;object-fit:contain}
 @media(min-width:760px){.brchip{width:96px;height:56px}
