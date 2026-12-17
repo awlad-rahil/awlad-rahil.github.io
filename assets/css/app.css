@@ -840,7 +840,7 @@ select{background-image:none}
   display:grid;place-items:center;padding:6px}
 .brchip img{max-width:100%;max-height:100%;object-fit:contain}
 @media(min-width:760px){.brchip{width:96px;height:56px}
-  .brrow{gap:8px;-webkit-mask-image:none;mask-image:none}}
+  .brrow{gap:8px;scroll-padding-inline:14px}}
 .bgcollage{display:none}
 
 .promocards{display:none}
