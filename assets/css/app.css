@@ -681,3 +681,8 @@ select{background-image:none}
   color:#FFF0CF;border-radius:16px;padding:12px 14px;margin-top:12px}
 .codebox b{font-size:24px;letter-spacing:4px;color:#FFF0CF}
 .codebox .btn.ghost{background:rgba(255,240,207,.12);border-color:rgba(255,240,207,.3);color:#FFF0CF}
+
+/* صفوف بطاقة الطلب في اللوحة: الاسم يلتف بدل ما يتقطع */
+.card .row > .grow{min-width:0}
+.card .row > .grow b{white-space:normal;overflow-wrap:anywhere}
+.card .row > b{flex:none}
