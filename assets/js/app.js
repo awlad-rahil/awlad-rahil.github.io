@@ -5,7 +5,7 @@
 
   var App = {
     area: 'shop',
-    phoneKey: 'siraj_phone'
+    phoneKey: 'rahil_phone'
   };
 
   function phone() { try { return localStorage.getItem(App.phoneKey) || ''; } catch (e) { return ''; } }
