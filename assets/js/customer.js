@@ -106,6 +106,31 @@
     });
   }
 
+  /* ---------- الأكثر طلبًا في القسم + كارت «مش لاقي النوع» ---------- */
+  function hotSection(catName, items, n) {
+    var arr = (items || []).slice().sort(function (a, b) {
+      var d = (b.hot || 0) - (a.hot || 0);
+      if (d) return d;
+      return (b.price || 0) - (a.price || 0);
+    }).slice(0, n || 4);
+    if (!arr.length) return '';
+    return '<div class="sechead"><h2 class="h2">الأكثر طلبًا في ' + U.esc(catName) + '</h2>' +
+      '<span class="tiny muted">' + U.cnt(arr.length, 'model') + '</span></div>' +
+      '<div class="grid2">' + arr.map(function (p) { return gcard(p); }).join('') + '</div>';
+  }
+
+  function cantFind() {
+    var s = S();
+    var tel = String(s.phone || '').replace(/\D/g, '');
+    return '<div class="cantfind">' +
+      '<b>مش لاقي النوع اللي بتدور عليه؟</b>' +
+      '<p>قولنا محتاج إيه ونجيبه لك، كاش أو بالتقسيط.</p>' +
+      '<div class="cfrow">' +
+      '<a class="btn sm" href="https://wa.me/' + U.esc(s.whatsapp || tel) + '" target="_blank" rel="noopener">' + U.ic('phone') + 'واتساب</a>' +
+      '<a class="btn ghost sm" href="tel:' + tel + '">' + U.ar(s.phone) + '</a>' +
+      '</div></div>';
+  }
+
   function serviceTrio() {
     return '<div class="trio">' +
       '<div>' + U.ic('truck') + '<b>توصيل وتركيب</b></div>' +
@@ -333,7 +358,7 @@
         '<div class="brgrid">' + tiles +
         '<button class="brtile" data-go="#/c/' + cat.id + '/all"><span class="brno">' + U.ic('grid') + '</span>' +
         '<b>كل الماركات</b><span class="tiny muted">' + U.cnt(all.length, 'product') + '</span></button>' +
-        '</div>' + serviceTrio() + footer() + '</div>';
+        '</div>' + serviceTrio() + hotSection(cat.name, all, 4) + cantFind() + footer() + '</div>';
       App.shell('shop', '#/c/' + cat.id, html1, {
         back: '#/cats', title: cat.name,
         sub: U.cnt(order.length, 'brand') + ' · ' + U.cnt(all.length, 'product'), cart: true
@@ -362,7 +387,7 @@
         '<button data-go="#/c/' + cat.id + '">' + U.esc(cat.name) + '</button> / <span>' + U.esc(bName) + '</span></div>' +
         '<div class="sechead"><h2 class="h2">أنواع ' + U.esc(cat.name) + '</h2>' +
         '<span class="tiny muted">' + U.esc(bName) + ' · ' + U.cnt(items.length, 'model') + '</span></div>' +
-        '<div class="typegrid">' + ttiles + '</div>' + serviceTrio() + footer() + '</div>';
+        '<div class="typegrid">' + ttiles + '</div>' + hotSection(cat.name, all, 4) + cantFind() + serviceTrio() + footer() + '</div>';
       App.shell('shop', bHash, html2, {
         back: '#/c/' + cat.id, title: bName, sub: cat.name + ' · ' + U.cnt(groups.length, 'type'), cart: true
       });
