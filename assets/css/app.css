@@ -861,7 +861,7 @@ select{background-image:none}
 .rcard .inst{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
 .rcard .inst span{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
 .rcard .inst b{font-size:11.5px;white-space:nowrap}
-.gcard .inst span{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58%}
+.gcard .inst span{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:66%}
 .gcard .inst b{white-space:nowrap}
 .cline .inst span{max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .buildtag{margin-top:6px;font-size:10px;color:#A7B0AA;letter-spacing:.3px}
@@ -899,3 +899,32 @@ i.pill.demo{font-style:normal;display:inline-block;width:auto;flex:none}
 .adcredit{font-size:10px;color:#9AA5A0;text-align:center;border-top:1px solid #F2EEE4;padding-top:8px}
 .adcredit span{unicode-bidi:isolate;direction:ltr;display:inline-block}
 @media(min-width:760px){.adcard{max-width:420px}}
+
+/* ===== شجرة التصفح: أقسام ← ماركات ← أنواع ← موديلات ===== */
+.catgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cattile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;background:#fff;
+  border:1px solid var(--line);border-radius:14px;text-align:center;box-shadow:var(--shadow)}
+.cattile .cic{width:36px;height:36px;color:var(--deep);display:grid;place-items:center;
+  background:var(--deep-soft);border-radius:10px}
+.cattile .cic svg{width:20px;height:20px}
+.cattile b{font-size:12.5px;line-height:1.3;color:var(--ink)}
+.cattile.soon{opacity:.7}
+.brgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.brtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:10px 6px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  min-height:98px;box-shadow:var(--shadow)}
+.brtile img{max-width:100%;max-height:44px;object-fit:contain}
+.brtile b{font-size:12px;line-height:1.2;color:var(--ink)}
+.brno{height:44px;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--deep);text-align:center}
+.brno svg{width:22px;height:22px}
+.typegrid{display:grid;grid-template-columns:1fr;gap:8px}
+.typetile{display:flex;align-items:center;gap:10px;width:100%;padding:14px 12px;background:#fff;
+  border:1px solid var(--line);border-radius:14px;text-align:right;box-shadow:var(--shadow)}
+.typetile .tname{flex:1;font-weight:800;font-size:14px;color:var(--ink)}
+.typetile .tcount{font-size:12px;color:var(--muted)}
+.typetile .tgo{color:var(--brass);font-size:18px;line-height:1}
+@media(min-width:760px){
+  .catgrid{grid-template-columns:repeat(6,1fr);gap:10px}
+  .brgrid{grid-template-columns:repeat(6,1fr);gap:10px}
+  .typegrid{grid-template-columns:repeat(2,1fr);gap:10px}
+}

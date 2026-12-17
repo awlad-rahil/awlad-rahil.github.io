@@ -56,7 +56,7 @@
     }
     var dnav = '';
     if (!isAdmin) {
-      var links = [['#/', 'الرئيسية'], ['#/c/appliances', 'الأقسام'], ['#/apply', 'طلب تقسيط'], ['#/orders', 'طلباتي'], ['#/cart', 'السلة'], ['#/me', 'حسابي']];
+      var links = [['#/', 'الرئيسية'], ['#/cats', 'الأقسام'], ['#/apply', 'طلب تقسيط'], ['#/orders', 'طلباتي'], ['#/cart', 'السلة'], ['#/me', 'حسابي']];
       dnav = '<nav class="dnav">' + links.map(function (l) {
         return '<a href="' + l[0] + '">' + U.esc(l[1]) + '</a>';
       }).join('') + '</nav>';
@@ -69,7 +69,7 @@
   function nav(area, active) {
     var items = area === 'admin'
       ? [['#/admin', 'لوحة', 'grid'], ['#/admin/orders', 'الطلبات', 'receipt'], ['#/admin/collect', 'التحصيل', 'cash'], ['#/admin/more', 'المزيد', 'settings']]
-      : [['#/', 'الرئيسية', 'home'], ['#/c/appliances', 'الأقسام', 'grid'], ['#/cart', 'السلة', 'cart'], ['#/orders', 'طلباتي', 'receipt'], ['#/me', 'حسابي', 'user']];
+      : [['#/', 'الرئيسية', 'home'], ['#/cats', 'الأقسام', 'grid'], ['#/cart', 'السلة', 'cart'], ['#/orders', 'طلباتي', 'receipt'], ['#/me', 'حسابي', 'user']];
     var count = DB.cartCount();
     return '<nav class="nav">' + items.map(function (it) {
       var badge = (it[0] === '#/cart' && count) ? '<i class="cbadge">' + U.ar(count) + '</i>' : '';
@@ -134,7 +134,10 @@
     switch (parts[0]) {
       case 'enter': return C1.enter();
       case 'search': return C1.search(parts[1] ? decodeURIComponent(parts[1]) : '');
-      case 'c': return C1.category(parts[1]);
+      case 'c': return C1.category(parts[1],
+        parts[2] ? decodeURIComponent(parts[2]) : '',
+        parts[3] ? decodeURIComponent(parts[3]) : '');
+      case 'cats': return C1.cats();
       case 'p': return C1.product(parts[1]);
       case 'cart': return C1.cart();
       case 'checkout': return C1.checkout();
