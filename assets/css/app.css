@@ -685,4 +685,5 @@ select{background-image:none}
 /* صفوف بطاقة الطلب في اللوحة: الاسم يلتف بدل ما يتقطع */
 .card .row > .grow{min-width:0}
 .card .row > .grow b{white-space:normal;overflow-wrap:anywhere}
-.card .row > b{flex:none}
+.card .row > b{flex:none;white-space:nowrap}
+.card .row{flex-wrap:wrap}
