@@ -401,7 +401,10 @@ select{background-image:none}
 .searchbar input{flex:1;border:0;background:transparent;padding:4px 0;font-size:13px;color:var(--ink)}
 .searchbar input:focus{outline:none;box-shadow:none}
 .searchbar .btn{width:auto;flex:none}
-.chiprail{display:flex;gap:7px;overflow-x:auto;padding:12px 0 2px;margin:0 -16px;padding-inline:16px;
+.chiprail{display:flex;gap:7px;overflow-x:auto;padding:12px 0 2px;margin:0 -16px;
+  padding-inline:16px 30px;scroll-padding-inline:16px;
+  -webkit-mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 30px),transparent 100%);
+  mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 30px),transparent 100%);
   scrollbar-width:none;-ms-overflow-style:none}
 .chiprail::-webkit-scrollbar{display:none}
 .chiprail .chip{flex:none;padding:8px 14px;border-radius:99px;font-size:12.5px;
@@ -649,8 +652,7 @@ select{background-image:none}
 .offerbanner{background:#BCE0D1;border-radius:20px;padding:10px;margin-top:12px;box-shadow:var(--shadow-lg)}
 .obinner{position:relative;border-radius:14px;overflow:hidden;background:var(--navy)}
 .obinner picture{display:block}
-.obinner img{width:100%;height:185px;display:block;object-fit:cover;object-position:50% 50%}
-@media(min-width:520px){ .obinner img{height:auto;aspect-ratio:16/9} }
+.obinner img{width:100%;height:auto;aspect-ratio:1672/896;display:block;object-fit:cover;object-position:50% 50%}
 .obtag{position:absolute;top:10px;inset-inline-end:10px;background:rgba(1,37,53,.62);color:#FFF0CF;
   font-size:10.5px;font-weight:800;border-radius:99px;padding:4px 10px;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,240,207,.18)}
