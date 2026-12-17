@@ -914,7 +914,7 @@
   function enter() {
     var s = S();
     var html = '<div class="gate">' +
-      '<div class="logobox rh">RH</div>' +
+      '<img class="gatelogo" src="./assets/img/icon-512.png" alt="' + U.esc(s.shop) + '">' +
       '<h1>' + U.esc(s.shop) + '</h1>' +
       '<p>' + U.esc(s.tagline) + ' · نسخة تجريبية</p>' +
       '<div class="doors">' +

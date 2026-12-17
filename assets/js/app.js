@@ -35,8 +35,7 @@
       left = '<div class="brand" data-go="#/admin"><span class="mark">' + U.ic('grid') + '</span>' +
         '<span><b>' + U.esc(DB.settings().shop) + '</b><span>لوحة المحل</span></span></div>';
     } else {
-      left = '<div class="brand" data-go="#/"><span class="mark rh">RH</span>' +
-        '<span><b>' + U.esc(DB.settings().shop) + '</b><span>' + U.esc(DB.settings().tagline) + '</span></span></div>';
+      left = '<div class="brand" data-go="#/"><img class="brandlogo" src="./assets/img/logo-lockup-dark.svg?v=1" alt="' + U.esc(DB.settings().shop) + ' — ' + U.esc(DB.settings().tagline) + '"></div>';
     }
     var right = '';
     if (isAdmin) {
