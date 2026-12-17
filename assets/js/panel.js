@@ -75,7 +75,7 @@
       '<div class="tiny muted">عقد ' + U.esc(o.code) + ' · قسط ' + U.ar(p.n) + ' · ' + U.dm(p.at) + '</div></div></div>' +
       '<b class="b">' + U.egp(p.amount) + '</b></div>' +
       (short > 0
-        ? '<div class="warnbox">' + U.ic('alert') + '<span>المبلغ أقل من القسط بـ' + U.egp(short) + ' (القسط ' + U.egp(due) + ')</span></div>'
+        ? '<div class="warnbox">' + U.ic('alert') + '<span>المبلغ المحوّل <b>' + U.egp(p.amount) + '</b> أقل من القسط <b>' + U.egp(due) + '</b> بـ<b>' + U.egp(short) + '</b></span></div>'
         : (short < 0 ? '<div class="warnbox">' + U.ic('info') + '<span>المبلغ أكبر من القسط بـ' + U.egp(-short) + '</span></div>' : '')) +
       (p.img
         ? '<img class="payimg" src="' + p.img + '" data-img="' + p.id + '" alt="إثبات التحويل">'

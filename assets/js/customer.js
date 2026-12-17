@@ -837,7 +837,9 @@
     }
 
     var html = '<div class="wrap" style="padding-top:12px">' + body + footer() + '</div>';
-    App.shell('shop', '#/orders', html, { back: '#/', title: 'طلباتي', sub: ph ? U.ar(mine.length) + ' طلب' : 'ادخل برقم الموبايل', cart: true });
+    var who = '';
+    try { var ss = DB.session(); if (ss && ss.role === 'customer' && ss.name) who = 'أهلاً ' + String(ss.name).split(' ')[0] + ' · '; } catch (e) { }
+    App.shell('shop', '#/orders', html, { back: '#/', title: 'طلباتي', sub: ph ? who + U.ar(mine.length) + ' طلب' : 'ادخل بكود العميل', cart: true });
 
     var phGo = U.qs('#phGo');
     if (phGo) phGo.addEventListener('click', function () {
@@ -1029,7 +1031,6 @@
       if (!c) return U.toast('الكود مش موجود — كلمنا على ' + U.ar(S().collectionNumber || S().phone));
       DB.setSession({ role: 'customer', customerId: c.id, name: c.name });
       App.setPhone(c.phone || '');
-      U.toast('أهلاً ' + String(c.name).split(' ')[0]);
       App.go('#/orders');
     };
     U.qs('#cgo').addEventListener('click', go);

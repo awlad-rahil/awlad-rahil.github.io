@@ -169,8 +169,8 @@
     };
     upgrade();
     var ap = db.orders.filter(function (o) { return o.status === 'approved'; })[1];
-    if (ap && ap.installments && ap.installments[4]) {
-      var pit = ap.installments[4];
+    var pit = ap && (ap.installments || []).filter(function (x) { return !x.paidAt; })[0];
+    if (pit) {
       pit.pending = true;
       db.payments.push({
         id: uid('pay'), orderId: ap.id, customerId: ap.customerId || '', n: pit.n, amount: Math.max(0, pit.amount - 204),
