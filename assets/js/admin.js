@@ -550,7 +550,7 @@
   /* ================= المزيد ================= */
   function more() {
     var items = [
-      ['#/admin/products', 'box', 'المنتجات والمخزون', U.ar(DB.products().length) + ' منتج'],
+      ['#/admin/products', 'box', 'المنتجات والمخزون', U.cnt(DB.products().length, 'product')],
       ['#/admin/customers', 'users', 'العملاء', U.ar(DB.customers().length) + ' عميل'],
       ['#/admin/reports', 'chart', 'التقارير', 'مبيعات وتحصيل'],
       ['#/admin/settings', 'settings', 'إعدادات التقسيط', 'خطط المرابحة والمقدم']

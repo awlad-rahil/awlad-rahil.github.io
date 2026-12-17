@@ -94,6 +94,9 @@
     el.innerHTML = header(Object.assign({ area: area }, opts)) +
       '<div class="main">' + inner + '</div>' +
       (opts.nav === false ? '' : nav(area, active));
+    /* الفوتر آخر حاجة في المحتوى، وبيتلزق في آخر الشاشة لو الصفحة قصيرة */
+    var mainEl = U.qs('.main', el), footEl = mainEl && U.qs('.footer', mainEl);
+    if (footEl && mainEl.lastElementChild !== footEl) mainEl.appendChild(footEl);
     U.qsa('[data-go]').forEach(function (b) {
       b.addEventListener('click', function (e) { e.stopPropagation(); App.go(b.getAttribute('data-go')); });
     });

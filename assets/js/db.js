@@ -256,7 +256,7 @@
         if (pr) pr.stock = Math.max(0, (pr.stock || 0) - (+it.qty || 1));
       });
       var first = o.items[0];
-      var label = o.items.length > 1 ? (U.ar(o.items.length) + ' منتجات') : first.name;
+      var label = o.items.length > 1 ? U.cnt(o.items.length, 'product') : first.name;
       API.notify({ to: 'staff', title: 'طلب جديد', body: data.customer.name + ' قدّم طلب تقسيط على ' + label + '.' });
       save();
       return o;

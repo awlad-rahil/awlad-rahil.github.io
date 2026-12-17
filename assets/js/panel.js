@@ -490,7 +490,7 @@
       ['#/admin/payments', 'cash', 'مراجعة المدفوعات', pend ? U.ar(pend) + ' تحويل مستني' : 'مفيش تحويلات مستنية'],
       ['#/admin/contracts', 'doc', 'العقود', U.ar(DB.orders().filter(function (o) { return o.status === 'approved'; }).length) + ' عقد'],
       ['#/admin/customers', 'users', 'العملاء والأكواد', U.ar(DB.customersList().length) + ' عميل'],
-      ['#/admin/products', 'box', 'المنتجات والمخزون', U.ar(DB.products().length) + ' منتج'],
+      ['#/admin/products', 'box', 'المنتجات والمخزون', U.cnt(DB.products().length, 'product')],
       ['#/admin/reports', 'chart', 'التقارير', 'مبيعات وتحصيل'],
       ['#/admin/settings', 'settings', 'الإعدادات', 'أرقام التواصل والتحصيل والخطط']
     ];

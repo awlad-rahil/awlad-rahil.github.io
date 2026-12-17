@@ -20,6 +20,19 @@
     if (v < 0) return '\u2066−' + num(Math.abs(v)) + '\u2069 ج.م';
     return num(v) + ' ج.م';
   }
+  /* صيغة العدد العربي: ١ منتج · ٢ منتجين · ٣–١٠ منتجات · ١١+ منتج */
+  var PLURAL = {
+    product: ['منتج', 'منتجين', 'منتجات', 'منتج'],
+    brand: ['ماركة', 'ماركتين', 'ماركات', 'ماركة'],
+    type: ['نوع', 'نوعين', 'أنواع', 'نوع'],
+    model: ['موديل', 'موديلين', 'موديلات', 'موديل']
+  };
+  function cnt(n, kind) {
+    var v = Math.round(Number(n) || 0);
+    var f = PLURAL[kind] || PLURAL.product;
+    var word = v === 1 ? f[0] : (v === 2 ? f[1] : (v >= 3 && v <= 10 ? f[2] : f[3]));
+    return ar(v) + ' ' + word;
+  }
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   function d(iso) {
     if (!iso) return '—';
@@ -184,7 +197,7 @@
   }
 
   w.U = {
-    ar: ar, num: num, egp: egp, d: d, dm: dm, todayISO: todayISO, isoOf: isoOf, addMonths: addMonths,
+    ar: ar, cnt: cnt, num: num, egp: egp, d: d, dm: dm, todayISO: todayISO, isoOf: isoOf, addMonths: addMonths,
     daysBetween: daysBetween, monthKey: monthKey, monthLabel: monthLabel, MONTHS: MONTHS,
     esc: esc, initials: initials, ic: ic, artSVG: artSVG, toast: toast, sheet: sheet, closeSheet: closeSheet,
     qs: qs, qsa: qsa, on: on

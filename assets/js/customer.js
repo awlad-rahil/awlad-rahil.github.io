@@ -153,7 +153,7 @@
       brandRail() +
       adCard() +
       '<div class="sechead"><h2 class="h2">الأكثر طلبًا</h2>' +
-      '<span class="tiny muted">' + U.ar(prods.length) + ' منتج · <button class="more" data-go="#/cats">عرض الكل ›</button></span></div>' +
+      '<span class="tiny muted">' + U.cnt(prods.length, 'product') + ' · <button class="more" data-go="#/cats">عرض الكل ›</button></span></div>' +
       '<div class="rail">' + hot.map(rcard).join('') + '</div>' +
 
       '<div class="sechead"><h2 class="h2">وصل حديثًا</h2>' +
@@ -207,7 +207,7 @@
       '<div class="searchbar"><span class="sic">' + U.ic('search') + '</span>' +
       '<input id="sq" type="search" value="' + U.esc(q) + '" placeholder="اكتب اسم المنتج أو الماركة..." autocomplete="off">' +
       '<button class="btn xs" id="sbtn">بحث</button></div>' +
-      (q ? '<div class="sechead"><h2 class="h2">نتايج البحث</h2><span class="tiny muted">' + U.ar(res.length) + ' منتج</span></div>' : '') +
+      (q ? '<div class="sechead"><h2 class="h2">نتايج البحث</h2><span class="tiny muted">' + U.cnt(res.length, 'product') + '</span></div>' : '') +
       (q && !res.length ? '<div class="empty">' + U.ic('search') + 'مفيش منتج بالاسم ده. جرّب كلمة تانية.</div>' : '') +
       '<div class="grid2">' + res.map(gcard).join('') + '</div>' +
       (q ? '' : '<div class="empty">' + U.ic('search') + 'اكتب حاجتين تلاتة من اسم المنتج.</div>') +
@@ -241,7 +241,7 @@
     var bs = (w.SIRAJ.BRANDS || []).filter(function (b) { return b.logo; });
     if (!bs.length) return '';
     return '<div class="brandrail"><div class="brhead"><b>بنشتغل بماركات موثوقة</b>' +
-      '<span class="tiny muted">' + U.ar(bs.length) + ' ماركة</span></div>' +
+      '<span class="tiny muted">' + U.cnt(bs.length, 'brand') + '</span></div>' +
       '<div class="brrow">' + bs.map(function (b) {
         return '<span class="brchip" title="' + U.esc(b.name_ar || b.name_en || '') + '">' +
           '<img src="./' + U.esc(b.logo) + '" alt="' + U.esc(b.name_ar || b.name_en || '') + '" loading="lazy"></span>';
@@ -282,7 +282,7 @@
       return '<button class="cattile' + (c.soon ? ' soon' : '') + '" data-go="#/c/' + c.id + '">' +
         '<span class="cic">' + U.ic(CAT_IC[c.id] || 'box') + '</span>' +
         '<b>' + U.esc(c.name) + '</b>' +
-        '<span class="tiny muted">' + (c.soon || !n ? 'قريباً' : U.ar(n) + ' منتج') + '</span></button>';
+        '<span class="tiny muted">' + (c.soon || !n ? 'قريباً' : U.cnt(n, 'product')) + '</span></button>';
     }).join('');
     var html = '<div class="wrap" style="padding-top:12px">' +
       '<div class="crumbs"><button data-go="#/">الرئيسية</button> / <span>الأقسام</span></div>' +
@@ -324,19 +324,19 @@
           (b.logo ? '<img src="./' + U.esc(b.logo) + '" alt="' + U.esc(nm) + '" loading="lazy">'
             : '<span class="brno">' + U.esc(nm) + '</span>') +
           '<b>' + U.esc(nm) + '</b>' +
-          '<span class="tiny muted">' + U.ar(map[id].length) + ' منتج</span></button>';
+          '<span class="tiny muted">' + U.cnt(map[id].length, 'product') + '</span></button>';
       }).join('');
       var html1 = '<div class="wrap" style="padding-top:12px">' +
         '<div class="crumbs"><button data-go="#/">الرئيسية</button> / <button data-go="#/cats">الأقسام</button> / <span>' + U.esc(cat.name) + '</span></div>' +
         '<div class="sechead"><h2 class="h2">ماركات ' + U.esc(cat.name) + '</h2>' +
-        '<span class="tiny muted">' + U.ar(order.length) + ' ماركة · ' + U.ar(all.length) + ' منتج</span></div>' +
+        '<span class="tiny muted">' + U.cnt(order.length, 'brand') + ' · ' + U.cnt(all.length, 'product') + '</span></div>' +
         '<div class="brgrid">' + tiles +
         '<button class="brtile" data-go="#/c/' + cat.id + '/all"><span class="brno">' + U.ic('grid') + '</span>' +
-        '<b>كل الماركات</b><span class="tiny muted">' + U.ar(all.length) + ' منتج</span></button>' +
-        '</div>' + footer() + '</div>';
+        '<b>كل الماركات</b><span class="tiny muted">' + U.cnt(all.length, 'product') + '</span></button>' +
+        '</div>' + serviceTrio() + footer() + '</div>';
       App.shell('shop', '#/c/' + cat.id, html1, {
         back: '#/cats', title: cat.name,
-        sub: U.ar(order.length) + ' ماركة · ' + U.ar(all.length) + ' منتج', cart: true
+        sub: U.cnt(order.length, 'brand') + ' · ' + U.cnt(all.length, 'product'), cart: true
       });
       bindGo();
       return;
@@ -354,17 +354,17 @@
       var ttiles = groups.map(function (g) {
         return '<button class="typetile" data-go="' + bHash + '/' + g.id + '">' +
           '<span class="tname">' + U.esc(g.name) + '</span>' +
-          '<span class="tcount">' + U.ar(g.items.length) + ' موديل</span>' +
+          '<span class="tcount">' + U.cnt(g.items.length, 'model') + '</span>' +
           '<span class="tgo">›</span></button>';
       }).join('');
       var html2 = '<div class="wrap" style="padding-top:12px">' +
         '<div class="crumbs"><button data-go="#/">الرئيسية</button> / <button data-go="#/cats">الأقسام</button> / ' +
         '<button data-go="#/c/' + cat.id + '">' + U.esc(cat.name) + '</button> / <span>' + U.esc(bName) + '</span></div>' +
         '<div class="sechead"><h2 class="h2">أنواع ' + U.esc(cat.name) + '</h2>' +
-        '<span class="tiny muted">' + U.esc(bName) + ' · ' + U.ar(items.length) + ' موديل</span></div>' +
-        '<div class="typegrid">' + ttiles + '</div>' + footer() + '</div>';
+        '<span class="tiny muted">' + U.esc(bName) + ' · ' + U.cnt(items.length, 'model') + '</span></div>' +
+        '<div class="typegrid">' + ttiles + '</div>' + serviceTrio() + footer() + '</div>';
       App.shell('shop', bHash, html2, {
-        back: '#/c/' + cat.id, title: bName, sub: cat.name + ' · ' + U.ar(groups.length) + ' نوع', cart: true
+        back: '#/c/' + cat.id, title: bName, sub: cat.name + ' · ' + U.cnt(groups.length, 'type'), cart: true
       });
       bindGo();
       return;
@@ -391,7 +391,7 @@
       box.innerHTML = arr.length ? arr.map(function (p) { return gcard(p, bState.months); }).join('')
         : '<div class="empty">' + U.ic('box') + 'مفيش موديلات في النوع ده.</div>';
       var cnt = U.qs('#pcount');
-      if (cnt) cnt.textContent = U.ar(arr.length);
+      if (cnt) cnt.textContent = U.cnt(arr.length, 'model');
       bindAdds(); bindGo();
     }
 
@@ -405,14 +405,14 @@
       '<button class="sbtn on" id="instBtn">' + U.ic('wallet') + 'قسط شهري</button>' +
       '</div>' +
       '<div class="between" style="margin:10px 0 8px">' +
-      '<span class="tiny muted"><b id="pcount">' + U.ar(base.length) + '</b> موديل · سعر الكاش شامل الضريبة</span>' +
+      '<span class="tiny muted"><b id="pcount">' + U.cnt(base.length, 'model') + '</b> · سعر الكاش شامل الضريبة</span>' +
       '<span class="tiny muted">مقدم ' + U.ar(+S().defaultDownPct || 20) + '٪ · ' + U.ar(bState.months) + ' شهر</span></div>' +
       '<div id="plist" class="grid2"></div>' + footer() + '</div>';
 
     App.shell('shop', bHash + (typeId ? '/' + typeId : ''), html3, {
       back: groups.length > 1 ? bHash : '#/c/' + cat.id,
       title: cat.name + ' · ' + bName,
-      sub: tName + ' · ' + U.ar(base.length) + ' موديل', cart: true
+      sub: tName + ' · ' + U.cnt(base.length, 'model'), cart: true
     });
 
     U.qs('#sortBtn').addEventListener('click', function () {
@@ -439,7 +439,7 @@
           bState.months = +b.getAttribute('data-m');
           U.closeSheet();
           var sub = U.qs('.ptitle span');
-          if (sub) sub.textContent = tName + ' · ' + U.ar(base.length) + ' موديل';
+          if (sub) sub.textContent = tName + ' · ' + U.cnt(base.length, 'model');
           paint();
         });
       });
@@ -598,7 +598,7 @@
       '<div class="barinfo"><span>هتدفع مقدم</span><b>' + U.egp(pl.down) + '</b></div>' +
       '<button class="btn" id="toCheckout">إتمام الطلب ›</button></div></div>';
 
-    App.shell('shop', '#/cart', html, { back: '#/', title: 'السلة', sub: U.ar(t.lines.length) + ' منتجات', cart: false });
+    App.shell('shop', '#/cart', html, { back: '#/', title: 'السلة', sub: U.cnt(t.lines.length, 'product'), cart: false });
 
     U.qsa('[data-q]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -699,7 +699,7 @@
           '<div class="end"><b>' + U.num(l.line) + '</b><span class="tiny muted">ج.م</span></div></div>';
       }).join('');
       return '<div class="card pad">' +
-        '<div class="between"><b class="b">الطلب</b><span class="pill gold">' + U.ar(t.lines.length) + ' منتج · سعر كاش</span></div>' +
+        '<div class="between"><b class="b">الطلب</b><span class="pill gold">' + U.cnt(t.lines.length, 'product') + ' · سعر كاش</span></div>' +
         items +
         '<div class="summary" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">' +
         '<div><dt>سعر الكاش</dt><b>' + U.egp(t.net) + '</b></div>' +
@@ -785,7 +785,7 @@
       '<p class="sub">رقم الطلب <b class="mono">' + U.esc(o.code) + '</b><br>هنكلمك على ' + U.ar(o.customer.phone) + ' خلال ٢٤ ساعة.</p>' +
       '</div>' +
       '<div class="card pad" style="margin-top:12px"><div class="summary">' +
-      '<div><dt>الطلب</dt><b>' + U.ar(o.itemsCount) + ' منتج</b></div>' +
+      '<div><dt>الطلب</dt><b>' + U.cnt(o.itemsCount, 'product') + '</b></div>' +
       '<div><dt>المقدم</dt><b>' + U.egp(o.plan.down) + '</b></div>' +
       '<div><dt>القسط الشهري</dt><b>' + U.egp(o.plan.monthly) + ' × ' + U.ar(o.plan.months) + '</b></div>' +
       '<div class="total"><dt>إجمالي سعر البيع</dt><b>' + U.egp(o.plan.total) + '</b></div></div></div>' +
