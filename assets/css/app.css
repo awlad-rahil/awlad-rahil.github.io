@@ -803,3 +803,12 @@ select{background-image:none}
   .dnav a:hover{background:rgba(255,240,207,.14);color:#FFF0CF}
   .top-actions{margin-inline-start:0}
 }
+
+@media(min-width:760px){
+  /* الاستمارة في عمود واحد مقروء في النص */
+  .apply{max-width:760px;margin:0 auto}
+  .apply .plist{grid-template-columns:1fr 1fr}
+  .apply .agrid{grid-template-columns:1fr 1fr;gap:12px}
+  .apply .asum-rows{grid-template-columns:1fr 1fr}
+  .apply .astep{margin-top:18px}
+}
