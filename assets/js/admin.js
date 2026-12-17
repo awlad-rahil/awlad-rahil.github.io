@@ -156,8 +156,9 @@
 
       '<div class="sechead"><h2 class="h2">الطلب</h2></div>' +
       '<div class="card pad">' +
-      '<div class="row" style="margin-bottom:10px"><span class="avatar">' + U.ic('box') + '</span>' +
-      '<div class="grow"><b class="b">' + U.esc(o.item.name) + '</b><span class="tiny muted">' + U.esc(o.item.brand) + '</span></div>' +
+      '<div class="row" style="margin-bottom:6px"><span class="avatar">' + U.ic('box') + '</span>' +
+      '<div class="grow"><b class="b">' + U.esc(o.item.name) + '</b><span class="tiny muted">' + U.esc(o.item.brand) + '</span></div></div>' +
+      '<div class="between" style="margin-bottom:10px"><span class="tiny muted">سعر الكاش</span>' +
       '<b class="b">' + U.egp(o.plan.cash) + '</b></div>' +
       '<div class="summary">' +
       '<div><dt>المقدم</dt><b>' + U.egp(o.plan.down) + ' (' + U.ar(o.plan.downPct) + '٪)</b></div>' +
