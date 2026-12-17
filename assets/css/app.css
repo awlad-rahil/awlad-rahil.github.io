@@ -779,3 +779,16 @@ select{background-image:none}
 .bgcollage img:nth-child(3){top:56%;inset-inline-start:-6%;width:min(19vw,260px)}
 .bgcollage img:nth-child(4){top:74%;inset-inline-end:-3%;width:min(21vw,290px)}
 @media(max-width:759px){.bgcollage{display:none}}
+
+@media(min-width:760px){
+  .nav{left:50%;right:auto;transform:translateX(-50%);bottom:14px;width:min(520px,calc(100% - 2*var(--pad)));
+    border-radius:18px;border:1px solid rgba(1,37,53,.10);box-shadow:0 14px 34px -18px rgba(1,37,53,.55);
+    max-width:none}
+  .app{padding-bottom:86px}
+  .sticky-cta{bottom:96px}
+  .toast{bottom:170px}
+  .applycta{max-width:560px}
+  .obinner img{max-height:480px}
+  .searchbar{max-width:620px}
+  .footer{padding-bottom:20px}
+}
