@@ -860,3 +860,12 @@ select{background-image:none}
 .gcard .inst b{white-space:nowrap}
 .cline .inst span{max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .buildtag{margin-top:6px;font-size:10px;color:#A7B0AA;letter-spacing:.3px}
+
+.pill.demo{background:#FDF1D8;color:#8A5A00;font-size:9.5px;padding:2px 7px;border-radius:99px;font-weight:900;
+  margin-inline-start:5px;vertical-align:middle}
+.demobar{display:flex;align-items:center;gap:9px;background:#FFF6E3;border:1px solid #F0DDB4;border-radius:14px;
+  padding:10px 12px;margin:10px 0;flex-wrap:wrap}
+.demobar svg{width:17px;height:17px;color:#8A5A00;flex:none}
+.demobar .grow{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.demobar b{font-size:12px;font-weight:900;color:#6B4700}
+.demobar span{font-size:10.5px;color:#8A6A22;line-height:1.5}

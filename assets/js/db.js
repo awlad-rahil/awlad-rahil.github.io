@@ -86,6 +86,7 @@
       plan: p,
       installments: inst,
       decision: o.decision || null,
+      demo: !!o.demo,
       note: o.note || ''
     };
   }
@@ -97,7 +98,7 @@
 
     var orders = [
       mkOrder({
-        status: 'approved', createdAt: m(4), approvedAt: m(4), code: '0998', productId: 'p1', name: 'تلاجة توشيبا ١٦ قدم نوفروست',
+        demo: true, status: 'approved', createdAt: m(4), approvedAt: m(4), code: '0998', productId: 'p1', name: 'تلاجة توشيبا ١٦ قدم نوفروست',
         brand: 'توشيبا', art: 'fridge', tone: 2, cat: 'appliances', price: 42500, downPct: 20, months: 12, paidCount: 4,
         customer: { name: 'أحمد سمير عبد الحميد', nid: '30205120101234', phone: '01012345678', city: 'الزقازيق',
           address: '٧ شارع الجيش، الزقازيق', job: 'محاسب', employer: 'شركة النيل للتجارة', income: 12000 },
@@ -106,7 +107,7 @@
         decision: { by: 'محمد جمال (مدير)', at: m(4), reason: '' }
       }),
       mkOrder({
-        status: 'approved', createdAt: m(4), approvedAt: m(4), code: '1031', productId: 'p9', name: 'سجادة صالون تركي ٣×٤ متر',
+        demo: true, status: 'approved', createdAt: m(4), approvedAt: m(4), code: '1031', productId: 'p9', name: 'سجادة صالون تركي ٣×٤ متر',
         brand: 'أصفهان', art: 'carpet', tone: 3, cat: 'carpets', price: 12800, downPct: 25, months: 6, paidCount: 3,
         customer: { name: 'منى عبد الله حسن', nid: '29803150102345', phone: '01298765432', city: 'الزقازيق',
           address: '١٢ شارع المديرية، الزقازيق', job: 'مدرسة', employer: 'مدرسة الزقازيق الإعدادية', income: 8500 },
@@ -115,7 +116,7 @@
         decision: { by: 'محمد جمال (مدير)', at: m(4), reason: '' }
       }),
       mkOrder({
-        status: 'approved', createdAt: day(3), approvedAt: day(3), code: '1033', productId: 'p7', name: 'موبايل سامسونج جالاكسي A56',
+        demo: true, status: 'approved', createdAt: day(3), approvedAt: day(3), code: '1033', productId: 'p7', name: 'موبايل سامسونج جالاكسي A56',
         brand: 'سامسونج', art: 'phone', tone: 4, cat: 'electronics', price: 19500, downPct: 20, months: 18, paidCount: 0,
         customer: { name: 'سارة عبد الرحمن فؤاد', nid: '30109250109911', phone: '01099887766', city: 'الزقازيق',
           address: '٩ شارع سعد زغلول، الزقازيق', job: 'صيدلانية', employer: 'صيدلية العزبي', income: 11000 },
@@ -124,7 +125,7 @@
         decision: { by: 'محمد جمال (مدير)', at: day(3), reason: '' }
       }),
       mkOrder({
-        status: 'review', createdAt: day(2), code: '1040', productId: 'p2', name: 'غسالة فوق أوتوماتيك ١٢ كيلو',
+        demo: true, status: 'review', createdAt: day(2), code: '1040', productId: 'p2', name: 'غسالة فوق أوتوماتيك ١٢ كيلو',
         brand: 'توشيبا', art: 'washer', tone: 0, cat: 'appliances', price: 24900, downPct: 15, months: 18,
         customer: { name: 'كريم إبراهيم محمد', nid: '30007190105678', phone: '01155667788', city: 'الزقازيق',
           address: '٣ شارع النادي، الزقازيق', job: 'فني صيانة', employer: 'ورشة الحرية', income: 7000 },
@@ -132,7 +133,7 @@
         docs: [{ kind: 'بطاقة (وش وضهر)', name: 'nid.jpg' }, { kind: 'إثبات دخل', name: 'income.jpg' }]
       }),
       mkOrder({
-        status: 'new', createdAt: day(0), code: '1042', productId: 'p6', name: 'تلفزيون سامسونج ٤٣ بوصة سمارت',
+        demo: true, status: 'new', createdAt: day(0), code: '1042', productId: 'p6', name: 'تلفزيون سامسونج ٤٣ بوصة سمارت',
         brand: 'سامسونج', art: 'tv', tone: 2, cat: 'electronics', price: 18900, downPct: 20, months: 24,
         customer: { name: 'محمود فتحي السيد', nid: '30111210107890', phone: '01033445566', city: 'الزقازيق',
           address: '٥٥ شارع فاروق، الزقازيق', job: 'موظف حكومي', employer: 'مديرية الشرقية', income: 9500 },
@@ -140,7 +141,7 @@
         docs: [{ kind: 'بطاقة (وش وضهر)', name: 'front.jpg' }]
       }),
       mkOrder({
-        status: 'rejected', createdAt: day(10), code: '0990', productId: 'p12', name: 'طقم مفارش سرير قطن ساتان',
+        demo: true, status: 'rejected', createdAt: day(10), code: '0990', productId: 'p12', name: 'طقم مفارش سرير قطن ساتان',
         brand: 'أولاد رحيل', art: 'bed', tone: 1, cat: 'bedding', price: 3950, downPct: 10, months: 6,
         customer: { name: 'هدى مصطفى كامل', nid: '29912250108901', phone: '01288990011', city: 'منيا القمح',
           address: 'شارع بورسعيد، منيا القمح', job: 'بائعة', employer: 'محل ملابس', income: 4000 },
@@ -151,9 +152,9 @@
     ];
 
     var notes = [
-      { id: uid('nt'), at: day(0), to: 'staff', title: 'طلب جديد', body: 'محمود فتحي السيد قدّم طلب تقسيط على تلفزيون سامسونج ٥٥ بوصة.', read: false },
-      { id: uid('nt'), at: day(1), to: 'staff', title: 'قسط متأخر', body: 'قسط منى عبد الله حسن اتأخر عن ميعاده.', read: false },
-      { id: uid('nt'), at: day(2), to: 'customer', phone: '01155667788', title: 'طلبك تحت المراجعة', body: 'استلمنا طلبك على غسالة توشيبا ١٢ كيلو، وهنكلمك خلال ٢٤ ساعة.', read: true }
+      { id: uid('nt'), demo: true, at: day(0), to: 'staff', title: 'طلب جديد', body: 'محمود فتحي السيد قدّم طلب تقسيط على تلفزيون سامسونج ٥٥ بوصة.', read: false },
+      { id: uid('nt'), demo: true, at: day(1), to: 'staff', title: 'قسط متأخر', body: 'قسط منى عبد الله حسن اتأخر عن ميعاده.', read: false },
+      { id: uid('nt'), demo: true, at: day(2), to: 'customer', phone: '01155667788', title: 'طلبك تحت المراجعة', body: 'استلمنا طلبك على غسالة توشيبا ١٢ كيلو، وهنكلمك خلال ٢٤ ساعة.', read: true }
     ];
 
     db = {
@@ -222,6 +223,20 @@
         sum += (o.plan && o.plan.monthly) || 0;
       });
       return sum;
+    },
+    hasDemo: function () {
+      var d = get();
+      return (d.orders || []).some(function (x) { return x.demo; }) ||
+        (d.customers || []).some(function (x) { return x.demo; }) ||
+        (d.payments || []).some(function (x) { return x.demo; }) ||
+        (d.notes || []).some(function (x) { return x.demo; });
+    },
+    clearDemo: function () {
+      var d = get();
+      ['orders', 'customers', 'payments', 'notes'].forEach(function (k) {
+        d[k] = (d[k] || []).filter(function (x) { return !x.demo; });
+      });
+      save();
     },
     settings: function () { return get().settings; },
     products: function () { return get().products; },
@@ -331,7 +346,7 @@
     },
     notify: function (n) {
       var d = get();
-      d.notes.unshift({ id: uid('nt'), at: U.todayISO(), read: false, to: n.to || 'staff', phone: n.phone || '', title: n.title, body: n.body });
+      d.notes.unshift({ id: uid('nt'), demo: true, at: U.todayISO(), read: false, to: n.to || 'staff', phone: n.phone || '', title: n.title, body: n.body });
       d.notes = d.notes.slice(0, 80);
     },
     notes: function (to, phone) {

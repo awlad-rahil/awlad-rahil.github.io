@@ -71,7 +71,7 @@
     var short = due - (+p.amount || 0);
     return '<div class="card pad" style="margin-bottom:10px">' +
       '<div class="between"><div class="row" style="gap:9px"><span class="avatar">' + U.initials(nm) + '</span>' +
-      '<div><b class="b" style="font-size:13.5px">' + U.esc(nm) + '</b>' +
+      '<div><b class="b" style="font-size:13.5px">' + U.esc(nm) + (p.demo ? ' <span class="pill demo">تجريبي</span>' : '') + '</b>' +
       '<div class="tiny muted">عقد ' + U.esc(o.code) + ' · قسط ' + U.ar(p.n) + ' · ' + U.dm(p.at) + '</div></div></div>' +
       '<b class="b num-b" style="font-size:19px">' + U.egp(p.amount) + '</b></div>' +
       (short > 0
