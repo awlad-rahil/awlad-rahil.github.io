@@ -142,7 +142,6 @@ window.SIRAJ.PRODUCTS = [
     };
   });
 
-  /* خلفية الديسكتوب: ٤ صور منتجات حقيقية */
-  var picks = window.SIRAJ.PRODUCTS.filter(function (p) { return p.img; }).slice(0, 4);
-  window.SIRAJ.BG_PHOTOS = picks.map(function (p) { return './' + p.img; });
+  /* خلفية الصور الباهتة اتشالت — مكانها شريط الماركات تحت الهيرو */
+  window.SIRAJ.BG_PHOTOS = [];
 })();

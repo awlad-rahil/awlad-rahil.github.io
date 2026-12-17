@@ -43,8 +43,9 @@
 
   /* ---------- كروت المنتجات ---------- */
   function instLine(p, months) {
-    var m = C.plan(p.price, S().defaultDownPct || 20, months || S().defaultMonths || 12);
-    return '<div class="inst"><span>قسط ' + U.ar(m.months) + ' شهر</span><b>' + U.egp(m.monthly) + '</b></div>';
+    var dp = +S().defaultDownPct || 20;
+    var m = C.plan(p.price, dp, months || S().defaultMonths || 12);
+    return '<div class="inst"><span>قسط ' + U.ar(m.months) + ' شهر · مقدم ' + U.ar(dp) + '٪</span><b>' + U.egp(m.monthly) + '</b></div>';
   }
 
   function artOf(p) {
@@ -78,7 +79,7 @@
       '<span class="br">' + U.esc(p.brand) + '</span>' +
       '<b class="ttl">' + U.esc(p.name) + '</b>' +
       '<span class="price"><b>' + U.num(p.price) + ' ج.م</b></span>' +
-      '<div class="inst"><span>' + U.egp(m.monthly) + '/شهر</span></div>' +
+      '<div class="inst"><span>مقدم ' + U.ar(+S().defaultDownPct || 20) + '٪ · ' + U.ar(m.months) + ' شهر</span><b>' + U.egp(m.monthly) + '</b></div>' +
       '</div></div>';
   }
 
@@ -145,6 +146,7 @@
       '<span class="grow"><b>قدّم طلب تقسيط</b><span>اختار المنتج والمقدم وشوف القسط في ثانية</span></span>' +
       '<span class="go">›</span></button>' +
 
+      brandRail() +
       '<div class="sechead"><h2 class="h2">الأكثر طلبًا</h2>' +
       '<span class="tiny muted">' + U.ar(prods.length) + ' منتج · <button class="more" data-go="#/c/appliances">عرض الكل ›</button></span></div>' +
       '<div class="rail">' + hot.map(rcard).join('') + '</div>' +
@@ -215,6 +217,17 @@
   }
 
   /* ================= قسم ================= */
+  function brandRail() {
+    var bs = (w.SIRAJ.BRANDS || []).filter(function (b) { return b.logo; });
+    if (!bs.length) return '';
+    return '<div class="brandrail"><div class="brhead"><b>بنشتغل بماركات موثوقة</b>' +
+      '<span class="tiny muted">' + U.ar(bs.length) + ' ماركة</span></div>' +
+      '<div class="brrow">' + bs.map(function (b) {
+        return '<span class="brchip" title="' + U.esc(b.name_ar || b.name_en || '') + '">' +
+          '<img src="./' + U.esc(b.logo) + '" alt="' + U.esc(b.name_ar || b.name_en || '') + '" loading="lazy"></span>';
+      }).join('') + '</div></div>';
+  }
+
   function soonCard(cat) {
     return '<div class="sooncard"><b>قريباً</b>' +
       '<span>' + U.esc(cat.name) + ' هتنزل على الموقع قريب — بنجهز الصور والأسعار.</span>' +
