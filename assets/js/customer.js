@@ -146,7 +146,7 @@
       '<button class="applycta" data-go="#/apply"><span class="ic">' + U.ic('doc') + '</span>' +
       '<span class="grow"><b>قدّم طلب تقسيط</b><span>اختار المنتج والمقدم وشوف القسط في ثانية</span></span>' +
       '<span class="go">›</span></button>' +
-      '<div class="promocards">' + prods.slice(0, 2).map(gcard).join('') + '</div>' +
+      '<div class="promocards">' + prods.slice(0, 2).map(rcard).join('') + '</div>' +
       '</div>' +
 
       brandRail() +
