@@ -2,10 +2,14 @@
 window.SIRAJ = window.SIRAJ || {};
 
 window.SIRAJ.CATS = [
-  { id: 'appliances', name: 'أجهزة كهربائية', short: 'أجهزة', ic: 'plug' },
-  { id: 'electronics', name: 'أجهزة إلكترونية', short: 'إلكترونيات', ic: 'tv' },
-  { id: 'carpets', name: 'سجاد', short: 'سجاد', ic: 'carpet' },
-  { id: 'bedding', name: 'مفارش', short: 'مفارش', ic: 'bed' }
+  { id: 'appliances', name: 'أجهزة كهربائية', short: 'أجهزة', ic: 'plug',
+    subs: ['الكل', 'تلاجات', 'غسالات', 'تكييفات', 'بوتاجازات', 'سخانات'] },
+  { id: 'electronics', name: 'أجهزة إلكترونية', short: 'إلكترونيات', ic: 'tv',
+    subs: ['الكل', 'تلفزيونات', 'موبايلات', 'لابتوب', 'صوتيات'] },
+  { id: 'carpets', name: 'سجاد', short: 'سجاد', ic: 'carpet',
+    subs: ['الكل', 'صالون', 'غرف نوم', 'ممرات'] },
+  { id: 'bedding', name: 'مفارش', short: 'مفارش', ic: 'bed',
+    subs: ['الكل', 'مفارش سرير', 'لحف', 'مفارش كنب'] }
 ];
 
 window.SIRAJ.SETTINGS = {
@@ -28,38 +32,70 @@ window.SIRAJ.SETTINGS = {
   minDownPct: 10,
   maxDownPct: 60,
   maxIncomeShare: 50,
+  coupon: { code: 'RAHIL500', amount: 500, label: 'خصم ٥٠٠ ج.م على أول طلب' },
   latePolicy: 'مفيش زيادة على التأخير. تعويض التأخير ١٪ من القسط بيتحسب مرة واحدة وبيتصرّف صدقة، مش دخل للمحل.',
   delivery: 'توصيل وتركيب مجاني داخل الزقازيق، وخارجها حسب المسافة.',
   warranty: 'ضمان الوكيل سنة على الأجهزة، وضمان المحل سنة على السجاد والمفارش.'
 };
 
+/* بانر العرض + الهيرو (مكان صورة الواجهة) */
+window.SIRAJ.HOME = {
+  strip: ['توصيل وتركيب داخل الزقازيق', 'قسط لحد ٣٦ شهر', 'عقد مكتوب'],
+  offer: {
+    kicker: 'عرض الأسبوع',
+    title: 'خصم ١٠٪ على أول قسط',
+    date: 'لحد ٢٠ ديسمبر',
+    sub: 'لحد ١٢ شهر أو أكثر · آخر ٢٠ ديسمبر',
+    cta: 'اتفرج على العروض'
+  },
+  hero: {
+    /* صورة الهيرو بتتحط هنا أول ما توصل: assets/img/hero.jpg */
+    img: 'assets/img/hero.jpg',
+    ready: false
+  }
+};
+
 window.SIRAJ.PRODUCTS = [
-  { id: 'p1', cat: 'appliances', name: 'ثلاجة توشيبا ١٦ قدم نوفروست', brand: 'توشيبا', price: 42500, stock: 4, art: 'fridge', tone: 2,
+  { id: 'p1', cat: 'appliances', sub: 'تلاجات', name: 'تلاجة توشيبا ١٦ قدم نوفروست', brand: 'توشيبا',
+    price: 42500, old: 45000, disc: 6, rate: 4.6, rc: 38, stock: 4, hot: 1, art: 'fridge', tone: 2,
     specs: [['السعة', '١٦ قدم'], ['النظام', 'نوفروست'], ['الضمان', '٥ سنين كومبروسر'], ['اللون', 'استانلس']] },
-  { id: 'p2', cat: 'appliances', name: 'غسالة فوق أوتوماتيك ١٢ كيلو', brand: 'توشيبا', price: 24900, stock: 6, art: 'washer', tone: 0,
+  { id: 'p2', cat: 'appliances', sub: 'غسالات', name: 'غسالة فوق أوتوماتيك ١٢ كيلو', brand: 'توشيبا',
+    price: 24900, old: 26500, disc: 6, rate: 4.6, rc: 38, stock: 6, hot: 1, art: 'washer', tone: 0,
     specs: [['السعة', '١٢ كيلو'], ['السرعة', '٧٠٠ لفة'], ['البرامج', '١٢ برنامج'], ['الضمان', '٥ سنين موتور']] },
-  { id: 'p3', cat: 'appliances', name: 'تكييف شارب ١.٥ حصان بارد', brand: 'شارب', price: 33700, stock: 3, art: 'ac', tone: 2,
+  { id: 'p3', cat: 'appliances', sub: 'تكييفات', name: 'تكييف شارب ١.٥ حصان بارد', brand: 'شارب',
+    price: 33700, old: 35200, disc: 4, rate: 4.5, rc: 21, stock: 3, hot: 1, art: 'ac', tone: 2,
     specs: [['القدرة', '١.٥ حصان'], ['النوع', 'بارد فقط'], ['التوفير', 'A++'], ['التركيب', 'مجاني داخل الزقازيق']] },
-  { id: 'p4', cat: 'appliances', name: 'ميكروويف سامسونج ٢٣ لتر', brand: 'سامسونج', price: 9800, stock: 8, art: 'micro', tone: 2,
+  { id: 'p4', cat: 'appliances', sub: 'بوتاجازات', name: 'ميكروويف سامسونج ٢٣ لتر', brand: 'سامسونج',
+    price: 9830, old: 10400, disc: 6, rate: 4.6, rc: 38, stock: 8, hot: 1, art: 'micro', tone: 2,
     specs: [['السعة', '٢٣ لتر'], ['القدرة', '٨٠٠ وات'], ['الشواية', 'متوفرة'], ['الضمان', 'سنتين']] },
-  { id: 'p5', cat: 'appliances', name: 'مروحة استاند توشيبا ١٦ بوصة', brand: 'توشيبا', price: 2450, stock: 12, art: 'fan', tone: 0,
+  { id: 'p5', cat: 'appliances', sub: 'سخانات', name: 'مروحة استاند توشيبا ١٦ بوصة', brand: 'توشيبا',
+    price: 2450, old: 2600, disc: 6, rate: 4.3, rc: 12, stock: 12, hot: 0, art: 'fan', tone: 0,
     specs: [['المقاس', '١٦ بوصة'], ['السرعات', '٣'], ['الريموت', 'متوفر'], ['الضمان', 'سنتين']] },
-  { id: 'p6', cat: 'electronics', name: 'تلفزيون سامسونج ٥٥ بوصة سمارت', brand: 'سامسونج', price: 27900, stock: 5, art: 'tv', tone: 2,
-    specs: [['المقاس', '٥٥ بوصة'], ['الدقة', '4K UHD'], ['النظام', 'Tizen'], ['الضمان', 'سنتين']] },
-  { id: 'p7', cat: 'electronics', name: 'موبايل سامسونج جالاكسي A56', brand: 'سامسونج', price: 19500, stock: 9, art: 'phone', tone: 4,
+  { id: 'p6', cat: 'electronics', sub: 'تلفزيونات', name: 'تلفزيون سامسونج ٤٣ بوصة سمارت', brand: 'سامسونج',
+    price: 18900, old: 20500, disc: 8, rate: 4.6, rc: 38, stock: 5, hot: 1, art: 'tv', tone: 2,
+    specs: [['المقاس', '٤٣ بوصة'], ['الدقة', '4K UHD'], ['النظام', 'Tizen'], ['الضمان', 'سنتين']] },
+  { id: 'p7', cat: 'electronics', sub: 'موبايلات', name: 'موبايل سامسونج جالاكسي A56', brand: 'سامسونج',
+    price: 19500, old: 21000, disc: 7, rate: 4.7, rc: 54, stock: 9, hot: 0, art: 'phone', tone: 4,
     specs: [['الذاكرة', '٢٥٦ جيجا'], ['الرام', '٨ جيجا'], ['الشاشة', '٦.٧ بوصة'], ['البطارية', '٥٠٠٠ مللي']] },
-  { id: 'p8', cat: 'electronics', name: 'لابتوب لينوفو IdeaPad ٣', brand: 'لينوفو', price: 31000, stock: 3, art: 'laptop', tone: 2,
+  { id: 'p8', cat: 'electronics', sub: 'لابتوب', name: 'لابتوب لينوفو IdeaPad ٣', brand: 'لينوفو',
+    price: 31000, old: 33000, disc: 6, rate: 4.4, rc: 17, stock: 3, hot: 0, art: 'laptop', tone: 2,
     specs: [['المعالج', 'Core i5'], ['الرام', '١٦ جيجا'], ['الهارد', '٥١٢ SSD'], ['الشاشة', '١٥.٦ بوصة']] },
-  { id: 'p9', cat: 'carpets', name: 'سجادة صالون تركي ٣×٤ متر', brand: 'أصفهان', price: 12800, stock: 7, art: 'carpet', tone: 3,
+  { id: 'p9', cat: 'carpets', sub: 'صالون', name: 'سجادة صالون تركي ٣×٤ متر', brand: 'أصفهان',
+    price: 12800, old: 13900, disc: 8, rate: 4.5, rc: 29, stock: 7, hot: 0, art: 'carpet', tone: 3,
     specs: [['المقاس', '٣×٤ متر'], ['الخامة', 'بولي بروبلين'], ['الكثافة', '٢٤٠٠ نقطة'], ['التنظيف', 'غسيل جاف']] },
-  { id: 'p10', cat: 'carpets', name: 'سجادة غرفة نوم ٢×٣ متر', brand: 'أصفهان', price: 6400, stock: 10, art: 'carpet', tone: 1,
-    specs: [['المقاس', '٢×٣ متر'], ['الخامة', 'حريري'], ['اللون', 'بيج/موف'], ['التنظيف', 'غسيل جاف']] },
-  { id: 'p11', cat: 'carpets', name: 'سجادة ممرات ٨٠×٣٠٠ سم', brand: 'أولاد رحيل', price: 4200, stock: 14, art: 'carpet', tone: 4,
+  { id: 'p10', cat: 'carpets', sub: 'غرف نوم', name: 'سجادة تركي ٣×٢ متر', brand: 'أصفهان',
+    price: 6400, old: 7000, disc: 9, rate: 4.6, rc: 38, stock: 10, hot: 1, art: 'carpet', tone: 1,
+    specs: [['المقاس', '٣×٢ متر'], ['الخامة', 'حريري'], ['اللون', 'بيج/موف'], ['التنظيف', 'غسيل جاف']] },
+  { id: 'p11', cat: 'carpets', sub: 'ممرات', name: 'سجادة ممرات ٨٠×٣٠٠ سم', brand: 'أولاد رحيل',
+    price: 4200, old: 4600, disc: 9, rate: 4.2, rc: 9, stock: 14, hot: 0, art: 'carpet', tone: 4,
     specs: [['المقاس', '٨٠×٣٠٠ سم'], ['الخامة', 'بولي بروبلين'], ['مضاد للماء', 'نعم'], ['التنظيف', 'غسيل بمياه']] },
-  { id: 'p12', cat: 'bedding', name: 'طقم مفارش سرير قطن ساتان', brand: 'أولاد رحيل', price: 3950, stock: 16, art: 'bed', tone: 1,
+  { id: 'p12', cat: 'bedding', sub: 'مفارش سرير', name: 'طقم مفارش سرير قطن ساتان', brand: 'أولاد رحيل',
+    price: 3950, old: 4300, disc: 8, rate: 4.4, rc: 15, stock: 16, hot: 0, art: 'bed', tone: 1,
     specs: [['المقاس', 'كبير ١٨٠×٢٠٠'], ['الخامة', 'قطن ١٠٠٪'], ['القطع', '٦ قطع'], ['الغيار', 'متوفر']] },
-  { id: 'p13', cat: 'bedding', name: 'لحاف فايبر شتوي', brand: 'أولاد رحيل', price: 2750, stock: 20, art: 'bed', tone: 2,
+  { id: 'p13', cat: 'bedding', sub: 'لحف', name: 'لحاف فايبر شتوي', brand: 'أولاد رحيل',
+    price: 2750, old: 3000, disc: 8, rate: 4.3, rc: 11, stock: 20, hot: 0, art: 'bed', tone: 2,
     specs: [['المقاس', '٢٢٠×٢٤٠'], ['الحشو', 'فايبر سيليكون'], ['الوزن', '٣ كيلو'], ['الغلاف', 'قطن']] },
-  { id: 'p14', cat: 'bedding', name: 'طقم مفارش كنب ٧ قطع', brand: 'أولاد رحيل', price: 4600, stock: 11, art: 'bed', tone: 3,
-    specs: [['القطع', '٧ قطع'], ['الخامة', 'جاكار'], ['الغسيل', 'ماكينة'], ['الألوان', '٣ ألوان']] }
+  { id: 'p14', cat: 'bedding', sub: 'مفارش كنب', name: 'طقم مفارش كنب ٤ قطع', brand: 'أولاد رحيل',
+    price: 5700, old: 6200, disc: 8, rate: 4.6, rc: 38, stock: 11, hot: 1, art: 'bed', tone: 3,
+    specs: [['القطع', '٤ قطع'], ['الخامة', 'جاكار'], ['الغسيل', 'ماكينة'], ['الألوان', '٣ ألوان']] }
 ];

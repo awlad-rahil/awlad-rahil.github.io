@@ -10,35 +10,18 @@
     setPhone: function (p) { w.App.setPhone(p); }
   };
 
-
-  var calcState = { downPct: 20, months: 12 };
   var DOCL = { nid: 'بطاقة الرقم القومي', income: 'إثبات دخل', utility: 'إيصال مرافق', guarantorDoc: 'بطاقة الضامن' };
-  var applyState = null;
+  var pdp = { months: 12 };            /* حالة حاسبة صفحة المنتج */
+  var co = null;                        /* حالة إتمام الطلب */
+  var catState = { sort: 'new', only: '', months: 12, sub: 'الكل' };
 
   function S() { return DB.settings(); }
   function prod(id) { return DB.product(id); }
-  function mo(p) { return C.plan(p.price, 20, 12).monthly; }
-
-  function pcard(p) {
-    var m = C.plan(p.price, S().defaultDownPct || 20, S().defaultMonths || 12);
-    return '<div class="pcard" data-go="#/p/' + p.id + '">' +
-      '<div class="art">' + U.artSVG(p.art, p.tone) +
-      (p.stock <= 3 ? '<span class="pill warn badge">آخر ' + U.ar(p.stock) + ' قطع</span>' : '') + '</div>' +
-      '<div class="body"><b>' + U.esc(p.name) + '</b>' +
-      '<span class="br">' + U.esc(p.brand) + '</span>' +
-      '<span class="cash">كاش ' + U.egp(p.price) + '</span>' +
-      '<span class="mo">' + U.egp(m.monthly) + '<span> / شهر</span></span>' +
-      '<span class="assume">' + U.ar(m.months) + ' شهر · مقدم ' + U.ar(m.downPct) + '٪</span></div></div>';
-  }
-
-  function prow(p) {
-    var m = C.plan(p.price, S().defaultDownPct || 20, S().defaultMonths || 12);
-    return '<div class="prow" data-go="#/p/' + p.id + '">' +
-      '<div class="art">' + U.artSVG(p.art, p.tone) + '</div>' +
-      '<div class="grow"><b>' + U.esc(p.name) + '</b>' +
-      '<span class="tiny muted">' + U.esc(p.brand) + ' · كاش ' + U.egp(p.price) + '</span>' +
-      '<div class="mo">' + U.egp(m.monthly) + ' <span class="tiny muted">/ شهر</span> <span class="tiny muted">· ' + U.ar(m.months) + ' شهر · مقدم ' + U.ar(m.downPct) + '٪</span></div></div>' +
-      '<span class="muted">' + U.ic('chev') + '</span></div>';
+  function plans() { return S().plans || []; }
+  function rateOf(months) {
+    var r = 0;
+    plans().forEach(function (p) { if (+p.months === +months) r = +p.rate; });
+    return r;
   }
 
   function footer() {
@@ -50,35 +33,119 @@
       '</div>';
   }
 
+  function bindGo() {
+    U.qsa('[data-go]').forEach(function (b) {
+      if (b._bound) return;
+      b._bound = true;
+      b.addEventListener('click', function (e) { e.stopPropagation(); App.go(b.getAttribute('data-go')); });
+    });
+  }
+
+  /* ---------- كروت المنتجات ---------- */
+  function instLine(p, months) {
+    var m = C.plan(p.price, S().defaultDownPct || 20, months || S().defaultMonths || 12);
+    return '<div class="inst"><span>قسط ' + U.ar(m.months) + ' شهر</span><b>' + U.egp(m.monthly) + '</b></div>';
+  }
+
+  function gcard(p) {
+    var m = C.plan(p.price, S().defaultDownPct || 20, S().defaultMonths || 12);
+    return '<div class="gcard" data-go="#/p/' + p.id + '">' +
+      '<div class="art">' + U.artSVG(p.art, p.tone) +
+      (p.disc ? '<span class="disc">خصم ' + U.ar(p.disc) + '٪</span>' : '') +
+      '<button class="fav" data-fav="' + p.id + '" aria-label="المفضلة">' + U.ic('heart') + '</button>' +
+      '</div>' +
+      '<div class="body">' +
+      '<span class="br">' + U.esc(p.brand) + '</span>' +
+      '<b class="ttl">' + U.esc(p.name) + '</b>' +
+      (p.rate ? '<span class="rate">' + U.ar(p.rate.toFixed(1)) + ' ' + U.ic('star') + '<i>(' + U.ar(p.rc || 0) + ')</i></span>' : '') +
+      '<span class="price">' + (p.old ? '<s>' + U.num(p.old) + '</s> ' : '') + '<b>' + U.num(p.price) + ' ج.م</b></span>' +
+      instLine(p, m.months) +
+      '<button class="btn ghost sm addbtn" data-add="' + p.id + '">أضف للسلة</button>' +
+      '</div></div>';
+  }
+
+  function rcard(p) {
+    var m = C.plan(p.price, S().defaultDownPct || 20, S().defaultMonths || 12);
+    return '<div class="rcard" data-go="#/p/' + p.id + '">' +
+      '<div class="art">' + U.artSVG(p.art, p.tone) +
+      (p.disc ? '<span class="disc">خصم ' + U.ar(p.disc) + '٪</span>' : '') + '</div>' +
+      '<div class="body">' +
+      '<span class="br">' + U.esc(p.brand) + '</span>' +
+      '<b class="ttl">' + U.esc(p.name) + '</b>' +
+      '<span class="price"><b>' + U.num(p.price) + ' ج.م</b></span>' +
+      '<div class="inst"><span>' + U.egp(m.monthly) + '/شهر</span></div>' +
+      '</div></div>';
+  }
+
+  function bindAdds() {
+    U.qsa('[data-add]').forEach(function (b) {
+      if (b._bound) return;
+      b._bound = true;
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var n = DB.cartAdd(b.getAttribute('data-add'), 1);
+        U.toast('اتضاف للسلة · السلة فيها ' + U.ar(n));
+        App.render();
+      });
+    });
+    U.qsa('[data-fav]').forEach(function (b) {
+      if (b._bound) return;
+      b._bound = true;
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        b.classList.toggle('on');
+        U.toast(b.classList.contains('on') ? 'اتضاف للمفضلة' : 'اتشال من المفضلة');
+      });
+    });
+  }
+
+  function serviceTrio() {
+    return '<div class="trio">' +
+      '<div>' + U.ic('truck') + '<b>توصيل وتركيب</b></div>' +
+      '<div>' + U.ic('shield') + '<b>ضمان المحل</b></div>' +
+      '<div>' + U.ic('doc') + '<b>عقد مكتوب</b></div>' +
+      '</div>';
+  }
+
   /* ================= الرئيسية ================= */
   function home() {
     var s = S();
     var prods = DB.products();
-    var counts = {};
-    prods.forEach(function (p) { counts[p.cat] = (counts[p.cat] || 0) + 1; });
-    var featured = prods.slice(0, 4);
+    var hot = prods.filter(function (p) { return p.hot; });
+    if (hot.length < 3) hot = prods.slice(0, 5);
+    var fresh = prods.slice(-6).reverse();
+    var offer = w.SIRAJ.HOME.offer;
 
-    var html = '<div class="wrap">' +
-      '<div class="hero">' +
-      '<h1>جهازك ومفروشاتك بالقسط،<br>من غير وجع دماغ</h1>' +
-      '<p>قسط من ٦ لـ ٣٦ شهر ببيع المرابحة: سعر واحد واضح من أول يوم، مفيش فوايد مركبة ومفيش غرامة تأخير.</p>' +
-      '<button class="btn gold" data-scroll="cats">' + U.ic('cart') + 'اتفرج على المنتجات</button>' +
-      '<div class="hero-chips"><span>موافقة في ٢٤ ساعة</span><span>عقد مكتوب</span><span>توصيل وتركيب</span></div>' +
+    var banner = '<div class="offerbanner">' +
+      '<div class="obinner">' +
+      '<img src="./assets/img/hero-banner.jpg?v=3" alt="' + U.esc(s.shop) + ' — أجهزة كهربائية وسجاد ومفارش بالقسط">' +
+      '<span class="obtag">' + U.esc(offer.kicker) + '</span>' +
+      '<div class="obchips"><span class="obchip gold">' + U.esc(offer.title) + '</span>' +
+      '<span class="obchip">' + U.esc(offer.date) + '</span></div>' +
+      '</div></div>';
+
+    var html = '<div class="wrap home">' +
+      '<div class="searchbar"><span class="sic">' + U.ic('search') + '</span>' +
+      '<input id="q" type="search" placeholder="دوّر على: تلاجة، سجادة، مفارش..." autocomplete="off">' +
+      '<button class="btn xs" id="qbtn">بحث</button></div>' +
+
+      '<div class="chiprail">' +
+      '<button class="chip on" data-go="#/c/appliances">الكل</button>' +
+      w.SIRAJ.CATS.map(function (c) { return '<button class="chip" data-go="#/c/' + c.id + '">' + c.name + '</button>'; }).join('') +
+      '<button class="chip off" data-go="#/c/appliances">عروض</button>' +
       '</div>' +
 
-      '<div class="search">' + U.ic('search') + '<input id="q" type="search" placeholder="دوّر على ثلاجة، تلفزيون، سجادة…" autocomplete="off"></div>' +
-      '<div id="qres"></div>' +
+      banner +
 
-      '<div class="sechead"><h2 class="h2">الأقسام</h2><span class="tiny muted">' + U.ar(prods.length) + ' منتج متاح</span></div>' +
-      '<div class="cats" id="cats">' + w.SIRAJ.CATS.map(function (c) {
-        return '<div class="cat" data-go="#/c/' + c.id + '">' +
-          '<span class="ic">' + U.ic(c.ic) + '</span>' +
-          '<span class="grow"><b>' + c.name + '</b><span>' + U.ar(counts[c.id] || 0) + ' منتج</span></span>' +
-          '</div>';
-      }).join('') + '</div>' +
+      '<div class="sechead"><h2 class="h2">الأكثر طلبًا</h2>' +
+      '<span class="tiny muted">' + U.ar(prods.length) + ' منتج · <button class="more" data-go="#/c/appliances">عرض الكل ›</button></span></div>' +
+      '<div class="rail">' + hot.map(rcard).join('') + '</div>' +
 
-      '<div class="sechead"><h2 class="h2">الأكثر طلبًا</h2><button class="more" data-go="#/c/appliances">الكل</button></div>' +
-      '<div class="plist">' + featured.map(prow).join('') + '</div>' +
+      '<div class="sechead"><h2 class="h2">وصل حديثًا</h2>' +
+      '<button class="more" data-go="#/c/appliances">عرض الكل ›</button></div>' +
+      '<div class="grid2">' + fresh.map(gcard).join('') + '</div>' +
+
+      serviceTrio() +
 
       '<div class="sechead"><h2 class="h2">إزاي تقسط معانا؟</h2></div>' +
       '<div class="steps">' +
@@ -87,612 +154,829 @@
       '<div class="step"><span class="n">٣</span><span><b>موافقة واستلام</b><span>بنكلمك في نفس اليوم، وبعد الموافقة بنجهّز التوصيل والتركيب.</span></span></div>' +
       '</div>' +
 
-      '<div class="sechead"><h2 class="h2">ليه تقسط من ' + U.esc(s.shop) + '؟</h2></div>' +
-      '<div class="trust">' +
-      '<div>' + U.ic('shield') + '<b>بيع مرابحة</b><span>سعر كلي ثابت، مفيش زيادة بعد العقد</span></div>' +
-      '<div>' + U.ic('doc') + '<b>عقد واضح</b><span>كل قرش مكتوب قبل التوقيع</span></div>' +
-      '<div>' + U.ic('truck') + '<b>توصيل وتركيب</b><span>مجاني داخل الزقازيق</span></div>' +
-      '<div>' + U.ic('wrench') + '<b>ضمان وصيانة</b><span>ضمان الوكيل + متابعة المحل</span></div>' +
-      '</div>' +
-
-      '<div class="card pad" style="margin-top:14px"><div class="between"><div><b class="b">عندك محل ومحتاج النظام ده؟</b>' +
+      '<div class="card pad" style="margin-top:14px"><div class="between"><div>' +
+      '<b class="b">عندك محل ومحتاج النظام ده؟</b>' +
       '<div class="tiny muted">نسخة المحل فيها الطلبات والتحصيل والتقارير.</div></div>' +
       '<button class="btn sm ghost" data-go="#/enter">دخول المحل</button></div></div>' +
-      footer() +
-      '</div>';
+      footer() + '</div>';
 
-    App.shell('shop', '#/', html);
+    App.shell('shop', '#/', html, { strip: true });
     bindHome();
   }
 
   function bindHome() {
     var q = U.qs('#q');
-    if (q) {
-      q.addEventListener('input', function () {
-        var v = q.value.trim();
-        var box = U.qs('#qres');
-        if (v.length < 2) { box.innerHTML = ''; return; }
-        var res = DB.products().filter(function (p) {
-          return (p.name + ' ' + p.brand + ' ' + (p.cat || '')).toLowerCase().indexOf(v.toLowerCase()) >= 0;
-        });
-        box.innerHTML = res.length
-          ? '<div class="sechead" style="margin:12px 0 8px"><h2 class="h2">نتايج البحث</h2><span class="tiny muted">' + U.ar(res.length) + '</span></div><div class="plist">' + res.map(prow).join('') + '</div>'
-          : '<div class="empty">' + U.ic('search') + 'مفيش منتج بالاسم ده. جرّب كلمة تانية.</div>';
-        bindGo();
-      });
+    function goSearch() {
+      var v = (q && q.value || '').trim();
+      if (v) App.go('#/search/' + encodeURIComponent(v));
     }
-    U.qsa('[data-scroll]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var t = document.getElementById(b.getAttribute('data-scroll'));
-        if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
+    if (q) {
+      q.addEventListener('keydown', function (e) { if (e.key === 'Enter') goSearch(); });
+    }
+    var qb = U.qs('#qbtn');
+    if (qb) qb.addEventListener('click', goSearch);
+    bindAdds();
     bindGo();
   }
 
-  function bindGo() {
-    U.qsa('[data-go]').forEach(function (b) {
-      if (b._bound) return;
-      b._bound = true;
-      b.addEventListener('click', function () { App.go(b.getAttribute('data-go')); });
-    });
+  /* ================= البحث ================= */
+  function search(q) {
+    var res = [];
+    if (q && q.length >= 2) {
+      var v = q.toLowerCase();
+      res = DB.products().filter(function (p) {
+        return (p.name + ' ' + p.brand + ' ' + (p.sub || '')).toLowerCase().indexOf(v) >= 0;
+      });
+    }
+    var html = '<div class="wrap" style="padding-top:14px">' +
+      '<div class="searchbar"><span class="sic">' + U.ic('search') + '</span>' +
+      '<input id="sq" type="search" value="' + U.esc(q) + '" placeholder="اكتب اسم المنتج أو الماركة..." autocomplete="off">' +
+      '<button class="btn xs" id="sbtn">بحث</button></div>' +
+      (q ? '<div class="sechead"><h2 class="h2">نتايج البحث</h2><span class="tiny muted">' + U.ar(res.length) + ' منتج</span></div>' : '') +
+      (q && !res.length ? '<div class="empty">' + U.ic('search') + 'مفيش منتج بالاسم ده. جرّب كلمة تانية.</div>' : '') +
+      '<div class="grid2">' + res.map(gcard).join('') + '</div>' +
+      (q ? '' : '<div class="empty">' + U.ic('search') + 'اكتب حاجتين تلاتة من اسم المنتج.</div>') +
+      footer() + '</div>';
+    App.shell('shop', '', html, { back: '#/', title: 'البحث', sub: 'دوّر في كل الأقسام', cart: false });
+    var sq = U.qs('#sq');
+    function go() { var v = sq.value.trim(); App.go('#/search/' + encodeURIComponent(v)); }
+    U.qs('#sbtn').addEventListener('click', go);
+    sq.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    bindAdds();
+    bindGo();
   }
 
   /* ================= قسم ================= */
   function category(catId) {
     var cat = w.SIRAJ.CATS.filter(function (c) { return c.id === catId; })[0] || w.SIRAJ.CATS[0];
-    var list = DB.products().filter(function (p) { return p.cat === cat.id; });
-    var sort = 'new';
+    if (!catState.cat || catState.cat !== cat.id) catState = { cat: cat.id, sort: 'new', only: '', months: 12, sub: 'الكل' };
+    var all = DB.products().filter(function (p) { return p.cat === cat.id; });
 
-    function paint() {
-      var arr = list.slice();
-      if (sort === 'cheap') arr.sort(function (a, b) { return a.price - b.price; });
-      if (sort === 'mo') arr.sort(function (a, b) { return C.plan(a.price, 20, 36).monthly - C.plan(b.price, 20, 36).monthly; });
-      var box = U.qs('#plist');
-      box.className = 'grid2';
-      box.innerHTML = arr.map(pcard).join('') || '<div class="empty">' + U.ic('box') + 'مفيش منتجات في القسم ده دلوقتي.</div>';
-      bindGo();
+    function list() {
+      var arr = all.filter(function (p) { return catState.sub === 'الكل' || p.sub === catState.sub; });
+      if (catState.only === 'disc') arr = arr.filter(function (p) { return p.disc > 0; });
+      if (catState.only === 'stock') arr = arr.filter(function (p) { return p.stock > 0; });
+      if (catState.sort === 'cheap') arr.sort(function (a, b) { return a.price - b.price; });
+      else if (catState.sort === 'mo') arr.sort(function (a, b) {
+        return C.plan(a.price, 20, catState.months).monthly - C.plan(b.price, 20, catState.months).monthly;
+      });
+      else arr.sort(function (a, b) { return (b.rate || 0) - (a.rate || 0); });
+      return arr;
     }
 
-    var html = '<div class="wrap" style="padding-top:14px">' +
-      '<h1 class="h1">' + cat.name + '</h1>' +
-      '<p class="sub">' + U.ar(list.length) + ' منتج · قسط يبدأ من ٦ شهور</p>' +
-      '<div class="chips" style="margin:12px 0 14px">' +
-      '<button class="chip on" data-sort="new">الأحدث</button>' +
-      '<button class="chip" data-sort="cheap">الأرخص</button>' +
-      '<button class="chip" data-sort="mo">أقل قسط شهري</button></div>' +
+    function paint() {
+      var arr = list();
+      var box = U.qs('#plist');
+      if (!box) return;
+      box.innerHTML = arr.length ? arr.map(gcard).join('')
+        : '<div class="empty">' + U.ic('box') + 'مفيش منتجات بالفلتر ده.</div>';
+      var cnt = U.qs('#pcount');
+      if (cnt) cnt.textContent = U.ar(arr.length);
+      bindAdds();
+    }
+
+    var html = '<div class="wrap" style="padding-top:12px">' +
+      '<div class="crumbs"><button data-go="#/">الرئيسية</button> / <span>الأقسام</span> / <span>' + cat.name + '</span></div>' +
+      '<div class="chiprail sub">' + (cat.subs || ['الكل']).map(function (sb) {
+        return '<button class="chip' + (catState.sub === sb ? ' on' : '') + '" data-sub="' + U.esc(sb) + '">' + U.esc(sb) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="sortrow">' +
+      '<button class="sbtn' + (catState.sort === 'new' ? ' on' : '') + '" id="sortBtn">' + U.ic('sort') + 'ترتيب</button>' +
+      '<button class="sbtn' + (catState.only ? ' on' : '') + '" id="filterBtn">' + U.ic('filter') + 'فلتر</button>' +
+      '<button class="sbtn on" id="instBtn">' + U.ic('wallet') + 'قسط شهري</button>' +
+      '</div>' +
+      '<div class="between" style="margin:10px 0 8px"><span class="tiny muted"><b id="pcount">' + U.ar(all.length) + '</b> منتج · الأسعار شاملة الضريبة</span>' +
+      '<span class="tiny muted">الأعلى تقييمًا</span></div>' +
       '<div id="plist" class="grid2"></div>' + footer() + '</div>';
 
-    App.shell('shop', '#/c/' + cat.id, html, { back: '#/' });
-    U.qsa('[data-sort]').forEach(function (b) {
+    App.shell('shop', '#/c/' + cat.id, html, { back: '#/', title: cat.name, sub: U.ar(all.length) + ' منتج · قسم ' + cat.name, cart: true });
+    U.qsa('[data-sub]').forEach(function (b) {
       b.addEventListener('click', function () {
-        sort = b.getAttribute('data-sort');
-        U.qsa('[data-sort]').forEach(function (x) { x.classList.remove('on'); });
+        catState.sub = b.getAttribute('data-sub');
+        U.qsa('[data-sub]').forEach(function (x) { x.classList.remove('on'); });
         b.classList.add('on');
         paint();
       });
     });
+    U.qs('#sortBtn').addEventListener('click', function () {
+      U.sheet('<h3>ترتيب المنتجات</h3><p class="sub" style="margin-bottom:12px">اختار الترتيب اللي يريحك.</p>' +
+        '<div class="chips">' +
+        ['new:الأعلى تقييمًا', 'cheap:الأرخص سعرًا', 'mo:أقل قسط شهري'].map(function (o) {
+          var k = o.split(':')[0];
+          return '<button class="chip' + (catState.sort === k ? ' on' : '') + '" data-pick="' + k + '">' + o.split(':')[1] + '</button>';
+        }).join('') + '</div>');
+      U.qsa('[data-pick]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          catState.sort = b.getAttribute('data-pick');
+          U.closeSheet(); paint();
+        });
+      });
+    });
+    U.qs('#filterBtn').addEventListener('click', function () {
+      U.sheet('<h3>فلتر</h3><p class="sub" style="margin-bottom:12px">اقصر النتيجة على اللي يهمك.</p>' +
+        '<div class="chips">' +
+        ['', 'disc', 'stock'].map(function (k, i) {
+          var t = ['كل المنتجات', 'اللي عليه خصم', 'المتوفر بس'][i];
+          return '<button class="chip' + (catState.only === k ? ' on' : '') + '" data-only="' + k + '">' + t + '</button>';
+        }).join('') + '</div>');
+      U.qsa('[data-only]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          catState.only = b.getAttribute('data-only');
+          U.closeSheet(); paint();
+        });
+      });
+    });
+    U.qs('#instBtn').addEventListener('click', function () {
+      U.sheet('<h3>مدة التقسيط</h3><p class="sub" style="margin-bottom:12px">القسط المعروض بيتحسب على المدة دي (مقدم ٢٠٪).</p>' +
+        '<div class="chips">' + plans().map(function (p) {
+          return '<button class="chip' + (+catState.months === +p.months ? ' on' : '') + '" data-m="' + p.months + '">' + U.ar(p.months) + ' شهر</button>';
+        }).join('') + '</div>');
+      U.qsa('[data-m]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          catState.months = +b.getAttribute('data-m');
+          U.closeSheet();
+          var box = U.qs('#plist');
+          var arr = list();
+          box.innerHTML = arr.map(function (p) {
+            var m = C.plan(p.price, 20, catState.months);
+            return '<div class="gcard" data-go="#/p/' + p.id + '">' +
+              '<div class="art">' + U.artSVG(p.art, p.tone) + (p.disc ? '<span class="disc">خصم ' + U.ar(p.disc) + '٪</span>' : '') +
+              '<button class="fav" data-fav="' + p.id + '">' + U.ic('heart') + '</button></div>' +
+              '<div class="body"><span class="br">' + U.esc(p.brand) + '</span><b class="ttl">' + U.esc(p.name) + '</b>' +
+              '<span class="price">' + (p.old ? '<s>' + U.num(p.old) + '</s> ' : '') + '<b>' + U.num(p.price) + ' ج.م</b></span>' +
+              '<div class="inst"><span>قسط ' + U.ar(m.months) + ' شهر</span><b>' + U.egp(m.monthly) + '</b></div>' +
+              '<button class="btn ghost sm addbtn" data-add="' + p.id + '">أضف للسلة</button></div></div>';
+          }).join('');
+          bindAdds(); bindGo();
+        });
+      });
+    });
     paint();
+    bindGo();
   }
 
-  /* ================= منتج ================= */
+  /* ================= صفحة المنتج ================= */
   function product(id) {
     var p = prod(id);
     if (!p) { App.go('#/'); return; }
-    calcState = { downPct: S().defaultDownPct || 20, months: S().defaultMonths || 12 };
+    pdp.months = +S().defaultMonths || 12;
+    var down = +S().defaultDownPct || 20;
 
     function calcBox() {
-      var pl = C.plan(p.price, calcState.downPct, calcState.months);
-      var note = C.lastNote(pl);
-      return '<div class="calc-out">' +
-        '<div class="wide"><span>القسط الشهري</span><b>' + U.egp(pl.monthly) + '</b></div>' +
+      var pl = C.plan(p.price, down, pdp.months);
+      return '<div class="calcbox">' +
+        '<div class="between"><b>احسبها على التقسيط</b>' +
+        '<span class="tiny muted">مقدم ' + U.ar(down) + '٪ · ربح ' + U.ar(pl.rate) + '٪</span></div>' +
+        '<div class="bignum">' + U.egp(pl.monthly) + '<small>/ شهر</small></div>' +
+        '<div class="chips grid5">' + plans().map(function (x) {
+          return '<button class="chip' + (+x.months === +pdp.months ? ' on' : '') + '" data-m="' + x.months + '">' + U.ar(x.months) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="rows">' +
         '<div><span>المقدم</span><b>' + U.egp(pl.down) + '</b></div>' +
-        '<div><span>المطلوب تقسيطه</span><b>' + U.egp(pl.payable) + '</b></div>' +
-        '<div><span>ربح البيع (مرابحة ' + U.ar(pl.rate) + '٪)</span><b>' + U.egp(pl.profit) + '</b></div>' +
-        '<div><span>عدد الأقساط</span><b>' + U.ar(pl.months) + ' شهر</b></div>' +
-        '<div class="wide"><span>إجمالي سعر البيع</span><b>' + U.egp(pl.total) + '</b></div>' +
-        '</div>' +
-        C.checkLine(pl) +
-        '<div class="tiny muted" style="margin-top:6px;line-height:1.6">' + (note ? note + ' (فرق التقريب في القسط الأخير).' : 'كل الأقساط متساوية.') + '</div>';
+        '<div><span>المتبقي بعد المقدم</span><b>' + U.egp(pl.payable) + '</b></div>' +
+        '<div><span>إجمالي التقسيط</span><b>' + U.egp(pl.total) + '</b></div>' +
+        '<div><span>القسط الأخير</span><b>' + U.egp(pl.lastAmount) + '</b></div>' +
+        '</div>' + C.checkLine(pl) + '</div>';
     }
 
-    var downPcts = [10, 20, 30, 40];
-    var html = '<div class="wrap" style="padding-top:14px">' +
-      '<div class="card" style="overflow:hidden;margin-bottom:14px"><div style="background:#F1EEE6;aspect-ratio:4/3;overflow:hidden">' + U.artSVG(p.art, p.tone) + '</div></div>' +
-      '<div class="between" style="align-items:flex-start">' +
-      '<div class="grow"><h1 class="h1" style="font-size:19px">' + U.esc(p.name) + '</h1>' +
-      '<p class="sub">' + U.esc(p.brand) + ' · ' + (p.stock > 0 ? 'متوفر (' + U.ar(p.stock) + ')' : 'خلص') + '</p></div>' +
-      '<div class="pill gold">كاش ' + U.egp(p.price) + '</div></div>' +
+    var thumbs = [0, 1, 2, 3].map(function (i) {
+      return '<button class="thumb' + (i === 0 ? ' on' : '') + '">' + U.artSVG(p.art, (p.tone + i) % 5) + '</button>';
+    }).join('');
 
-      '<div class="calc" style="margin-top:14px">' +
-      '<h3>احسب قسطك</h3><p class="lead">اختار المقدم وعدد الشهور، والسعر النهائي بيظهر على طول.</p>' +
-      '<div class="tiny b" style="margin-bottom:6px">المقدم</div>' +
-      '<div class="chips" id="down">' + downPcts.map(function (d) {
-        return '<button class="chip' + (d === calcState.downPct ? ' on' : '') + '" data-d="' + d + '">' + U.ar(d) + '٪</button>';
-      }).join('') + '</div>' +
-      '<div class="tiny b" style="margin:12px 0 6px">عدد الشهور</div>' +
-      '<div class="chips grid3" id="months">' + S().plans.map(function (pl) {
-        return '<button class="chip' + (pl.months === calcState.months ? ' on' : '') + '" data-m="' + pl.months + '">' + U.ar(pl.months) + ' شهر</button>';
-      }).join('') + '</div>' +
+    var html = '<div class="wrap" style="padding-top:12px">' +
+      '<div class="gallery"><div class="gmain">' + U.artSVG(p.art, p.tone) +
+      '<div class="gbadges">' +
+      (p.hot ? '<span class="pill gold">الأكثر مبيعًا</span>' : '') +
+      (p.disc ? '<span class="pill bad">خصم ' + U.ar(p.disc) + '٪</span>' : '') +
+      '<span class="pill">قسط ' + U.ar(pdp.months) + ' شهر</span></div></div>' +
+      '<div class="thumbs">' + thumbs + '</div></div>' +
+
+      '<div class="phead"><span class="br">' + U.esc(p.brand) + '</span>' +
+      '<h1 class="h1">' + U.esc(p.name) + '</h1>' +
+      '<div class="prate">' + (p.rate ? U.ar(p.rate.toFixed(1)) + ' ' + U.ic('star') + ' (' + U.ar(p.rc || 0) + ' تقييم)' : '') +
+      ' · <span class="' + (p.stock > 0 ? 'in' : 'out') + '">' + (p.stock > 0 ? 'متاح في الفرع' : 'خلص') + '</span></div>' +
+      '<div class="pprice">' + (p.old ? '<s>' + U.num(p.old) + ' ج.م</s>' : '') + '<b>' + U.num(p.price) + ' ج.م</b></div></div>' +
+
       '<div id="calcOut">' + calcBox() + '</div>' +
-      '<div class="note">' + U.ic('info') + '<p>ده بيع بالمرابحة: سعر البيع الكلي ثابت ومكتوب في العقد، ومفيش فايدة على التأخير. تعويض التأخير (لو حصل) بيتصرّف صدقة، مش دخل للمحل.</p></div>' +
-      '</div>' +
-
+      serviceTrio() +
       '<div class="sechead"><h2 class="h2">المواصفات</h2></div>' +
       '<div class="card pad"><div class="specs">' + (p.specs || []).map(function (s) {
         return '<div><dt>' + U.esc(s[0]) + '</dt><b>' + U.esc(s[1]) + '</b></div>';
       }).join('') + '</div></div>' +
-
-      '<div class="sechead"><h2 class="h2">التوصيل والضمان</h2></div>' +
-      '<div class="card pad small">' + U.esc(S().delivery) + '<br>' + U.esc(S().warranty) + '</div>' +
+      '<div class="note">' + U.ic('info') + '<p>ده بيع بالمرابحة: سعر البيع الكلي ثابت ومكتوب في العقد، ومفيش فايدة على التأخير. تعويض التأخير (لو حصل) بيتصرّف صدقة، مش دخل للمحل.</p></div>' +
       footer() + '</div>' +
-      '<div class="sticky-cta" id="ctaBar"><button class="btn" id="applyBtn">' + U.ic('receipt') + 'قدّم طلب تقسيط</button></div>';
+      '<div class="sticky-cta show" id="buyBar"><div class="barrow">' +
+      '<div class="barinfo"><span>القسط الشهري</span><b id="barMo">' + U.egp(C.plan(p.price, down, pdp.months).monthly) + '</b></div>' +
+      '<button class="btn ghost sm" id="addBtn">أضف للسلة</button>' +
+      '<button class="btn sm" id="buyBtn">اشتري بالقسط</button>' +
+      '</div></div>';
 
-    App.shell('shop', '', html, { back: '#/c/' + p.cat });
-    U.qsa('#down .chip').forEach(function (b) {
+    App.shell('shop', '', html, { back: '#/c/' + p.cat, title: 'تفاصيل المنتج', sub: 'أولاد رحيل · ' + (p.sub || ''), cart: true });
+
+    U.qsa('#calcOut [data-m]').forEach(function (b) {
       b.addEventListener('click', function () {
-        calcState.downPct = +b.getAttribute('data-d');
-        U.qsa('#down .chip').forEach(function (x) { x.classList.remove('on'); });
-        b.classList.add('on');
+        pdp.months = +b.getAttribute('data-m');
         U.qs('#calcOut').innerHTML = calcBox();
+        U.qs('#barMo').textContent = U.egp(C.plan(p.price, down, pdp.months).monthly);
+        U.qsa('#calcOut [data-m]').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
       });
     });
-    U.qsa('#months .chip').forEach(function (b) {
+    U.qsa('.thumb').forEach(function (b) {
       b.addEventListener('click', function () {
-        calcState.months = +b.getAttribute('data-m');
-        U.qsa('#months .chip').forEach(function (x) { x.classList.remove('on'); });
+        U.qsa('.thumb').forEach(function (x) { x.classList.remove('on'); });
         b.classList.add('on');
-        U.qs('#calcOut').innerHTML = calcBox();
+        var svg = b.querySelector('svg');
+        U.qs('.gmain').innerHTML = svg.outerHTML + U.qs('.gbadges').outerHTML;
       });
     });
-    U.qs('#applyBtn').addEventListener('click', function () {
-      applyState = null;
-      App.go('#/apply/' + p.id);
+    U.qs('#addBtn').addEventListener('click', function () {
+      var n = DB.cartAdd(p.id, 1);
+      U.toast('اتضاف للسلة · السلة فيها ' + U.ar(n));
+      App.render();
     });
-    if (w._ctaScroll) w.removeEventListener('scroll', w._ctaScroll);
-    var bar = U.qs('#ctaBar');
-    w._ctaScroll = function () { if (bar && bar.isConnected) bar.classList.toggle('show', w.scrollY > 320); };
-    w.addEventListener('scroll', w._ctaScroll, { passive: true });
-    w._ctaScroll();
-  }
-
-  /* ================= تقديم الطلب ================= */
-  function blankApply(p) {
-    return {
-      step: 1,
-      productId: p.id,
-      name: '', nid: '', phone: App.phone() || '', city: 'الزقازيق', address: '',
-      job: '', employer: '', income: '',
-      docs: {},
-      g: { name: '', phone: '', relation: '', nid: '' },
-      agree: false
-    };
-  }
-
-  function apply(id) {
-    var p = prod(id);
-    if (!p) { App.go('#/'); return; }
-    if (!applyState || applyState.productId !== id) applyState = blankApply(p);
-    var st = applyState;
-
-    function head() {
-      var pl = C.plan(p.price, calcState.downPct, calcState.months);
-      return '<div class="card pad" style="margin-bottom:12px">' +
-        '<div class="between"><div class="grow"><b class="b" style="font-size:13.5px">' + U.esc(p.name) + '</b>' +
-        '<div class="tiny muted">' + U.ar(pl.months) + ' شهر · مقدم ' + U.egp(pl.down) + ' (' + U.ar(pl.downPct) + '٪) · ربح ' + U.ar(pl.rate) + '٪</div></div>' +
-        '<div style="text-align:end"><b class="b" style="color:var(--deep);font-size:15px">' + U.egp(pl.monthly) + '</b>' +
-        '<div class="tiny muted">في الشهر</div></div></div>' +
-        '<div class="summary" style="margin-top:8px"><div><dt>إجمالي سعر البيع</dt><b>' + U.egp(pl.total) + '</b></div>' +
-        '<div><dt>المطلوب تقسيطه</dt><b>' + U.egp(pl.payable) + '</b></div></div>' +
-        C.checkLine(pl) + '</div>';
-    }
-
-    function stepBar() {
-      return '<div class="progress">' + [1, 2, 3].map(function (n) {
-        return '<i class="' + (st.step >= n ? 'on' : '') + '"></i>';
-      }).join('') + '</div>';
-    }
-
-    var body = '';
-    if (st.step === 1) {
-      body = '<h1 class="h1" style="font-size:19px">بياناتك</h1><p class="sub" style="margin-bottom:12px">محتاجينها للعقد وللمراجعة، ومش بتظهر لأي حد تاني.</p>' +
-        '<div class="field"><label>الاسم رباعي</label><input id="f_name" type="text" value="' + U.esc(st.name) + '" placeholder="مثال: أحمد سمير عبد الحميد"></div>' +
-        '<div class="field"><label>الرقم القومي</label><input id="f_nid" type="tel" inputmode="numeric" maxlength="14" value="' + U.esc(st.nid) + '" placeholder="١٤ رقم"></div>' +
-        '<div class="inline-fields">' +
-        '<div class="field"><label>الموبايل</label><input id="f_phone" type="tel" inputmode="numeric" maxlength="11" value="' + U.esc(st.phone) + '" placeholder="01xxxxxxxxx"></div>' +
-        '<div class="field"><label>المحافظة / المدينة</label><input id="f_city" type="text" value="' + U.esc(st.city) + '"></div>' +
-        '</div>' +
-        '<div class="field"><label>العنوان بالتفصيل</label><input id="f_address" type="text" value="' + U.esc(st.address) + '" placeholder="الشارع والعلامة المميزة"></div>' +
-        '<div class="inline-fields">' +
-        '<div class="field"><label>الوظيفة</label><input id="f_job" type="text" value="' + U.esc(st.job) + '" placeholder="موظف / تاجر / فني"></div>' +
-        '<div class="field"><label>جهة العمل</label><input id="f_employer" type="text" value="' + U.esc(st.employer) + '" placeholder="اسم الشركة"></div>' +
-        '</div>' +
-        '<div class="field"><label>الدخل الشهري (جنيه)</label><input id="f_income" class="num fit" type="tel" inputmode="numeric" size="8" style="width:120px" value="' + U.esc(st.income) + '" placeholder="10000"></div>' +
-        '<div id="incomeNote"></div>' +
-        '<button class="btn" id="next1" style="margin-top:6px">التالي: المستندات</button>';
-    } else if (st.step === 2) {
-      var ups = [
-        ['nid', 'بطاقة الرقم القومي', 'وش وضهر، واضحة'],
-        ['income', 'إثبات دخل', 'مفردات مرتب أو كشف حساب'],
-        ['utility', 'إيصال مرافق', 'كهربا أو مياه أو غاز'],
-        ['guarantorDoc', 'بطاقة الضامن', 'لو الطلب محتاج ضامن']
-      ];
-      body = '<h1 class="h1" style="font-size:19px">المستندات</h1><p class="sub" style="margin-bottom:12px">صوّر الورق بالموبايل، وارفعهم هنا.</p>' +
-        '<div class="steps">' + ups.map(function (u) {
-          var done = !!st.docs[u[0]];
-          return '<label class="upload' + (done ? ' on' : '') + '" data-k="' + u[0] + '">' + U.ic('doc') +
-            '<span class="grow"><b>' + u[1] + '</b><span>' + (done ? U.esc(st.docs[u[0]]) : u[2]) + '</span></span>' +
-            (done ? '<span class="tick">تم</span>' : '') +
-            '<input type="file" accept="image/*,application/pdf" style="display:none"></label>';
-        }).join('') + '</div>' +
-        '<div class="sechead"><h2 class="h2">الضامن (لو موجود)</h2><span class="tiny muted">اختياري</span></div>' +
-        '<div class="field"><label>اسم الضامن</label><input id="g_name" type="text" value="' + U.esc(st.g.name) + '"></div>' +
-        '<div class="inline-fields">' +
-        '<div class="field"><label>موبايل الضامن</label><input id="g_phone" type="tel" inputmode="numeric" maxlength="11" value="' + U.esc(st.g.phone) + '"></div>' +
-        '<div class="field"><label>صلة القرابة</label><input id="g_relation" type="text" value="' + U.esc(st.g.relation) + '" placeholder="أخ / أب / صاحب"></div>' +
-        '</div>' +
-        '<div class="inline-fields" style="margin-top:2px">' +
-        '<button class="btn ghost" id="prev2">رجوع</button>' +
-        '<button class="btn" id="next2">التالي: مراجعة</button></div>';
-    } else {
-      var pl = C.plan(p.price, calcState.downPct, calcState.months);
-      var load3 = DB.monthlyLoad(st.phone, null);
-      var share = C.incomeShare(pl.monthly + load3, +st.income || 0);
-      body = '<h1 class="h1" style="font-size:19px">مراجعة الطلب</h1><p class="sub" style="margin-bottom:12px">اتأكد من الأرقام قبل الإرسال.</p>' +
-        '<div class="card pad" style="margin-bottom:10px"><b class="b">المنتج</b>' +
-        '<div class="summary" style="margin-top:8px">' +
-        '<div><dt>المنتج</dt><b>' + U.esc(p.name) + '</b></div>' +
-        '<div><dt>سعر الكاش</dt><b>' + U.egp(pl.cash) + '</b></div>' +
-        '<div><dt>المقدم</dt><b>' + U.egp(pl.down) + '</b></div>' +
-        '<div><dt>ربح البيع</dt><b>' + U.egp(pl.profit) + '</b></div>' +
-        '<div><dt>عدد الأقساط</dt><b>' + U.ar(pl.months) + ' شهر</b></div>' +
-        '<div class="total"><dt>إجمالي سعر البيع</dt><b>' + U.egp(pl.total) + '</b></div>' +
-        '<div class="total"><dt>القسط الشهري</dt><b>' + U.egp(pl.monthly) + '</b></div></div></div>' +
-        '<div class="card pad" style="margin-bottom:10px"><b class="b">بياناتك</b>' +
-        '<div class="summary" style="margin-top:8px">' +
-        '<div><dt>الاسم</dt><b>' + U.esc(st.name || '—') + '</b></div>' +
-        '<div><dt>الموبايل</dt><b>' + U.ar(st.phone || '—') + '</b></div>' +
-        '<div><dt>المدينة</dt><b>' + U.esc(st.city || '—') + '</b></div>' +
-        '<div><dt>الدخل الشهري</dt><b>' + U.egp(+st.income || 0) + '</b></div>' +
-        '<div><dt>إجمالي الأقساط من الدخل</dt><b>' + U.ar(share) + '٪</b></div>' +
-        '<div><dt>المستندات</dt><b>' + U.ar(Object.keys(st.docs).length) + ' ملف</b></div>' +
-        '</div></div>' +
-        (share > S().maxIncomeShare ? '<div class="banner">' + U.ic('alert') + '<p>القسط بياخد ' + U.ar(share) + '٪ من دخلك، والحد اللي بنشتغل بيه ' + U.ar(S().maxIncomeShare) + '٪. الطلب ممكن يترفض، أو نظبطه بمقدم أعلى.</p></div>' : '') +
-        '<label class="check" style="margin-bottom:10px"><input type="checkbox" id="agree"' + (st.agree ? ' checked' : '') + '>' +
-        '<span>أقرّ بصحة البيانات، وأعلم إن ده بيع بالمرابحة بسعر كلي ' + U.egp(pl.total) + ' على ' + U.ar(pl.months) + ' شهر، وإن المحل له حق الاستعلام الائتماني.</span></label>' +
-        '<div class="inline-fields">' +
-        '<button class="btn ghost" id="prev3">رجوع</button>' +
-        '<button class="btn" id="send">' + U.ic('check') + 'إرسال الطلب</button></div>';
-    }
-
-    var html = '<div class="wrap" style="padding-top:14px;padding-bottom:24px">' + head() + stepBar() + body + '</div>';
-    App.shell('shop', '', html, { back: '#/p/' + p.id, nav: false });
-
-    if (st.step === 1) {
-      var inc = U.qs('#f_income');
-      var note = U.qs('#incomeNote');
-      function checkIncome() {
-        var v = +inc.value || 0;
-        if (!v) { note.innerHTML = ''; return; }
-        var pl = C.plan(p.price, calcState.downPct, calcState.months);
-        var ph = (U.qs('#f_phone') && U.qs('#f_phone').value || '').replace(/\D/g, '');
-        var load = ph ? DB.monthlyLoad(ph, null) : 0;
-        var share = C.incomeShare(pl.monthly + load, v);
-        note.innerHTML = '<div class="hint" style="color:' + (share > S().maxIncomeShare ? 'var(--bad)' : 'var(--ok)') + '">إجمالي أقساطك الشهرية (' + U.egp(pl.monthly + load) + ')' + (load ? ' منها ' + U.egp(load) + ' أقساط قائمة' : '') + ' = ' + U.ar(share) + '٪ من دخلك. الحد الأقصى ' + U.ar(S().maxIncomeShare) + '٪.</div>';
-      }
-      inc.addEventListener('input', checkIncome);
-      checkIncome();
-      U.qs('#next1').addEventListener('click', function () {
-        st.name = U.qs('#f_name').value.trim();
-        st.nid = U.qs('#f_nid').value.replace(/\D/g, '');
-        st.phone = U.qs('#f_phone').value.replace(/\D/g, '');
-        st.city = U.qs('#f_city').value.trim();
-        st.address = U.qs('#f_address').value.trim();
-        st.job = U.qs('#f_job').value.trim();
-        st.employer = U.qs('#f_employer').value.trim();
-        st.income = U.qs('#f_income').value.replace(/\D/g, '');
-        if (st.name.split(/\s+/).length < 3) return U.toast('اكتب الاسم رباعي');
-        if (st.nid.length !== 14) return U.toast('الرقم القومي ١٤ رقم');
-        if (!/^01[0-9]{9}$/.test(st.phone)) return U.toast('رقم الموبايل مش مظبوط');
-        if (!st.address) return U.toast('اكتب العنوان');
-        if (!(+st.income > 0)) return U.toast('اكتب الدخل الشهري');
-        App.setPhone(st.phone);
-        st.step = 2;
-        App.render();
-      });
-    } else if (st.step === 2) {
-      U.qsa('.upload').forEach(function (lb) {
-        var k = lb.getAttribute('data-k');
-        var inp = lb.querySelector('input[type=file]');
-        lb.addEventListener('click', function (e) { if (e.target !== inp) inp.click(); });
-        inp.addEventListener('change', function () {
-          if (inp.files && inp.files[0]) {
-            st.docs[k] = inp.files[0].name;
-            lb.classList.add('on');
-            lb.querySelector('.grow span').textContent = inp.files[0].name;
-            if (!lb.querySelector('.tick')) {
-              var t = document.createElement('span'); t.className = 'tick'; t.textContent = 'تم';
-              lb.appendChild(t);
-            }
-          }
-        });
-      });
-      U.qs('#prev2').addEventListener('click', function () { st.step = 1; App.render(); });
-      U.qs('#next2').addEventListener('click', function () {
-        st.g.name = U.qs('#g_name').value.trim();
-        st.g.phone = U.qs('#g_phone').value.replace(/\D/g, '');
-        st.g.relation = U.qs('#g_relation').value.trim();
-        if (!st.docs.nid) return U.toast('صوّر البطاقة الأول');
-        st.step = 3;
-        App.render();
-      });
-    } else {
-      U.qs('#prev3').addEventListener('click', function () { st.step = 2; App.render(); });
-      U.qs('#agree').addEventListener('change', function (e) { st.agree = e.target.checked; });
-      U.qs('#send').addEventListener('click', function () {
-        if (!st.agree) return U.toast('لازم توافق على الإقرار الأول');
-        var o = DB.addOrder({
-          productId: p.id, name: p.name, brand: p.brand, art: p.art, tone: p.tone, cat: p.cat,
-          price: p.price, downPct: calcState.downPct, months: calcState.months,
-          status: 'review',
-          customer: { name: st.name, nid: st.nid, phone: st.phone, city: st.city, address: st.address, job: st.job, employer: st.employer, income: +st.income },
-          guarantor: st.g.name ? st.g : null,
-          docs: Object.keys(st.docs).map(function (k) { return { kind: DOCL[k] || k, name: st.docs[k] }; })
-        });
-        applyState = null;
-        done(o);
-      });
-    }
-  }
-
-  function done(o) {
-    var html = '<div class="wrap" style="padding-top:30px;text-align:center">' +
-      '<div class="card pad" style="border-color:var(--ok);background:var(--ok-soft)">' +
-      '<div style="width:56px;height:56px;border-radius:50%;background:#fff;color:var(--ok);display:grid;place-items:center;margin:0 auto 10px">' + U.ic('check') + '</div>' +
-      '<h1 class="h1" style="font-size:20px">وصلنا طلبك</h1>' +
-      '<p class="sub">رقم الطلب <b class="mono">' + o.code + '</b><br>هنكلمك على ' + U.ar(o.customer.phone) + ' خلال ٢٤ ساعة.</p>' +
-      '</div>' +
-      '<div class="card pad" style="margin-top:12px;text-align:start"><div class="summary">' +
-      '<div><dt>المنتج</dt><b>' + U.esc(o.item.name) + '</b></div>' +
-      '<div><dt>المقدم</dt><b>' + U.egp(o.plan.down) + '</b></div>' +
-      '<div><dt>القسط الشهري</dt><b>' + U.egp(o.plan.monthly) + '</b></div>' +
-      '<div class="total"><dt>إجمالي سعر البيع</dt><b>' + U.egp(o.plan.total) + '</b></div></div></div>' +
-      '<div class="inline-fields" style="margin-top:14px">' +
-      '<button class="btn ghost" data-go="#/">الرئيسية</button>' +
-      '<button class="btn" data-go="#/track">متابعة الطلب</button></div>' +
-      footer() + '</div>';
-    App.shell('shop', '', html);
+    U.qs('#buyBtn').addEventListener('click', function () {
+      DB.cartAdd(p.id, 1);
+      App.go('#/cart');
+    });
     bindGo();
   }
 
-  /* ================= متابعة الطلب ================= */
-  function track() {
-    var saved = App.phone();
-    var html = '<div class="wrap" style="padding-top:14px">' +
-      '<h1 class="h1">طلباتي</h1><p class="sub">اكتب رقم الموبايل وكود الطلب اللي وصلك.</p>' +
-      '<div class="card pad" style="margin-top:12px">' +
-      '<div class="field"><label>الموبايل</label><input id="t_phone" type="tel" inputmode="numeric" maxlength="11" value="' + U.esc(saved) + '" placeholder="01xxxxxxxxx"></div>' +
-      '<div class="field"><label>كود الطلب</label><input id="t_code" type="text" placeholder="SJ-123456"></div>' +
-      '<button class="btn" id="t_go">' + U.ic('search') + 'دوّر على الطلب</button></div>' +
-      '<div id="t_res"></div>' + footer() + '</div>';
-    App.shell('shop', '#/track', html);
-    U.qs('#t_go').addEventListener('click', function () {
-      var ph = U.qs('#t_phone').value.replace(/\D/g, '');
-      var cd = U.qs('#t_code').value.trim().toUpperCase();
-      var o = DB.orders().filter(function (x) { return x.customer.phone === ph && x.code.toUpperCase() === cd; })[0];
-      if (!o) { U.qs('#t_res').innerHTML = '<div class="empty">' + U.ic('alert') + 'مفيش طلب بالبيانات دي.</div>'; return; }
-      App.setPhone(ph);
-      U.qs('#t_res').innerHTML = orderCard(o);
+  /* ================= السلة ================= */
+  var cartCoupon = null;
+
+  function cartTotals() {
+    var lines = DB.cartLines();
+    var cash = lines.reduce(function (s, l) { return s + l.line; }, 0);
+    var disc = cartCoupon ? Math.min(cartCoupon.amount, cash) : 0;
+    var net = cash - disc;
+    var pl = C.plan(net, +S().defaultDownPct || 20, +S().defaultMonths || 12);
+    return { lines: lines, cash: cash, disc: disc, net: net, plan: pl };
+  }
+
+  function cart() {
+    var t = cartTotals();
+    var pl = t.plan;
+    if (!t.lines.length) {
+      App.shell('shop', '#/cart', '<div class="wrap" style="padding-top:14px">' +
+        '<div class="empty">' + U.ic('cart') + 'السلة فاضية. اختار حاجة تعجبك من الأقسام.' +
+        '<div style="margin-top:14px"><button class="btn sm" data-go="#/c/appliances">اتفرج على المنتجات</button></div></div>' +
+        footer() + '</div>', { back: '#/', title: 'السلة', sub: 'مفيش حاجة فيها', cart: false });
       bindGo();
-    });
-    if (saved) {
-      var mine = DB.ordersByPhone(saved);
-      if (mine.length) {
-        U.qs('#t_res').innerHTML = '<div class="sechead"><h2 class="h2">طلباتك على الرقم ده</h2></div>' +
-          mine.map(function (o) { return orderCard(o); }).join('');
-        bindGo();
-      }
-    }
-  }
-
-  var ST = {
-    new: ['جديد', 'grey'], review: ['تحت المراجعة', 'warn'], approved: ['متوافق عليه', 'ok'], rejected: ['مرفوض', 'bad']
-  };
-  function statusPill(st) { var x = ST[st] || ST.new; return '<span class="pill ' + x[1] + '">' + x[0] + '</span>'; }
-
-  function orderCard(o) {
-    var st = C.orderStats(o);
-    var steps = [
-      ['تم التقديم', o.createdAt, true],
-      ['تحت المراجعة', o.createdAt, o.status !== 'new'],
-      [o.status === 'rejected' ? 'مرفوض' : 'متوافق عليه', o.decision ? o.decision.at : null, o.status === 'approved' || o.status === 'rejected'],
-      ['الاستلام والتوصيل', o.status === 'approved' ? o.approvedAt : null, false]
-    ];
-    return '<div class="card pad" style="margin-bottom:10px">' +
-      '<div class="between"><div><b class="b">' + U.esc(o.item.name) + '</b>' +
-      '<div class="tiny muted mono">' + o.code + ' · ' + U.d(o.createdAt) + '</div></div>' + statusPill(o.status) + '</div>' +
-      '<div class="hr"></div>' +
-      '<div class="summary">' +
-      '<div><dt>المقدم</dt><b>' + U.egp(o.plan.down) + '</b></div>' +
-      '<div><dt>القسط</dt><b>' + U.egp(o.plan.monthly) + ' × ' + U.ar(o.plan.months) + '</b></div>' +
-      '<div><dt>الإجمالي</dt><b>' + U.egp(o.plan.total) + '</b></div></div>' +
-      (o.status === 'rejected' && o.decision && o.decision.reason ? '<div class="banner">' + U.ic('alert') + '<p>' + U.esc(o.decision.reason) + '</p></div>' : '') +
-      '<div class="tl" style="margin-top:10px">' + steps.map(function (s, i) {
-        var cls = s[2] ? (i === 3 ? 'now' : 'on') : '';
-        return '<div class="' + cls + '"><b>' + s[0] + '</b><span>' + (s[1] ? U.d(s[1]) : 'لسه') + '</span></div>';
-      }).join('') + '</div>' +
-      (o.status === 'approved' ? '<button class="btn soft sm" data-go="#/my" style="width:100%;margin-top:8px">شوف جدول الأقساط</button>' : '') +
-      '</div>';
-  }
-
-  /* ================= أقساطي ================= */
-  function my() {
-    var ph = App.phone();
-    if (!ph) {
-      var html = '<div class="wrap" style="padding-top:14px">' +
-        '<h1 class="h1">أقساطي</h1><p class="sub">اكتب رقم الموبايل اللي قدّمت بيه الطلب.</p>' +
-        '<div class="card pad" style="margin-top:12px">' +
-        '<div class="field"><label>الموبايل</label><input id="m_phone" type="tel" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx"></div>' +
-        '<button class="btn" id="m_go">دخول</button></div>' + footer() + '</div>';
-      App.shell('shop', '#/my', html);
-      U.qs('#m_go').addEventListener('click', function () {
-        var v = U.qs('#m_phone').value.replace(/\D/g, '');
-        if (!/^01[0-9]{9}$/.test(v)) return U.toast('رقم الموبايل مش مظبوط');
-        App.setPhone(v); App.render();
-      });
       return;
     }
 
-    var mine = DB.ordersByPhone(ph).filter(function (o) { return o.status === 'approved'; });
-    var body = '';
-    if (!mine.length) {
-      body = '<div class="empty">' + U.ic('wallet') + 'مفيش أقساط على الرقم ده لحد الآن.</div>';
-    } else {
-      body = mine.map(function (o) {
-        var st = C.orderStats(o);
-        return '<div class="card pad" style="margin-bottom:12px">' +
-          '<div class="between"><div><b class="b">' + U.esc(o.item.name) + '</b>' +
-          '<div class="tiny muted mono">' + o.code + '</div></div>' +
-          (st.overdue ? '<span class="pill bad">متأخر ' + U.ar(st.overdue) + '</span>' : '<span class="pill ok">منتظم</span>') + '</div>' +
-          '<div class="calc-out" style="margin-top:10px">' +
-          '<div class="wide"><span>القسط الجاي</span><b>' +
-          (st.next ? U.dm(st.next.due) + ' · ' + U.egp(st.next.amount) : 'خلصت') + '</b></div>' +
-          '<div><span>القسط الشهري</span><b>' + U.egp(o.plan.monthly) + '</b></div>' +
-          '<div><span>المتبقي</span><b>' + U.egp(st.remaining) + '</b></div>' +
-          '<div><span>إجمالي سعر البيع</span><b>' + U.egp(o.plan.total) + '</b></div>' +
-          '<div><span>المقدم</span><b>' + U.egp(o.plan.down) + '</b></div></div>' +
-          '<div style="height:8px;border-radius:99px;background:#EFEBE0;overflow:hidden;margin:12px 0 4px">' +
-          '<i style="display:block;height:100%;width:' + st.progress + '%;background:linear-gradient(90deg,var(--deep),#1C7A6B)"></i></div>' +
-          C.checkLine(o.plan, C.verifyOrder(o)) +
-          '<div class="tiny muted">اتدفع ' + U.egp(st.paid) + ' من ' + U.egp(st.payable) + ' · ' + U.ar(st.paidCount) + '/' + U.ar(st.count) + ' قسط</div>' +
-          '<div class="hr"></div>' +
-          '<table class="tbl"><thead><tr><th>#</th><th>الاستحقاق</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>' +
-          o.installments.map(function (it) {
-            var late = !it.paidAt && new Date(it.due).getTime() < Date.now() - 86400000;
-            return '<tr><td class="n">' + U.ar(it.n) + '</td><td>' + U.dm(it.due) + '</td><td class="n">' + U.num(it.amount) + '</td>' +
-              '<td>' + (it.paidAt ? '<span class="pill ok">مدفوع</span>' : late ? '<span class="pill bad">متأخر</span>' : '<span class="pill grey">مستحق</span>') + '</td></tr>';
-          }).join('') + '</tbody></table>' +
-          (st.next ? '<button class="btn" style="margin-top:12px" data-pay="' + o.id + '|' + st.next.n + '">ادفع القسط الجاي (' + U.egp(st.next.amount) + ')</button>' : '') +
-          '</div>';
-      }).join('');
-    }
+    var rows = t.lines.map(function (l) {
+      var m = C.plan(l.p.price, +S().defaultDownPct || 20, +S().defaultMonths || 12);
+      return '<div class="cline">' +
+        '<div class="art">' + U.artSVG(l.p.art, l.p.tone) + '</div>' +
+        '<div class="body">' +
+        '<span class="br">' + U.esc(l.p.brand) + '</span>' +
+        '<b class="ttl">' + U.esc(l.p.name) + '</b>' +
+        '<div class="crow"><span class="price">' + (l.p.old ? '<s>' + U.num(l.p.old) + '</s> ' : '') + '<b>' + U.num(l.p.price) + ' ج.م</b></span>' +
+        '<div class="qty"><button data-q="-1" data-id="' + l.p.id + '">−</button><b>' + U.ar(l.qty) + '</b>' +
+        '<button data-q="1" data-id="' + l.p.id + '">+</button></div>' +
+        '<button class="del" data-del="' + l.p.id + '">' + U.ic('trash') + '</button></div>' +
+        '<div class="inst"><span>قسط ' + U.ar(m.months) + ' شهر</span><b>' + U.egp(m.monthly) + '/شهر</b></div>' +
+        '</div>' +
+        '</div>';
+    }).join('');
 
-    var html = '<div class="wrap" style="padding-top:14px">' +
-      '<div class="between"><div><h1 class="h1">أقساطي</h1><p class="sub">' + U.ar(ph) + '</p></div>' +
-      '<button class="btn xs ghost" id="chg">تغيير الرقم</button></div>' +
-      '<div style="margin-top:12px">' + body + '</div>' + footer() + '</div>';
-    App.shell('shop', '#/my', html);
-    U.qs('#chg').addEventListener('click', function () { App.setPhone(''); App.render(); });
-    U.qsa('[data-pay]').forEach(function (b) {
+    var html = '<div class="wrap" style="padding-top:12px">' +
+      rows +
+      '<div class="coupon"><div class="cin"><span>' + U.ic('tag') + '</span>' +
+      '<input id="cCode" placeholder="كود الخصم" value="' + (cartCoupon ? U.esc(cartCoupon.code) : '') + '"></div>' +
+      '<button class="btn sm" id="cApply">تطبيق</button></div>' +
+      (cartCoupon ? '<div class="hint" style="color:var(--ok)">الكود اتطبق: ' + U.esc(cartCoupon.label) + '</div>' : '') +
+
+      '<div class="card pad" style="margin-top:12px">' +
+      '<div class="between"><b class="b">ملخص الطلب</b><span class="tiny muted">الأسعار شاملة الضريبة</span></div>' +
+      '<div class="summary" style="margin-top:10px">' +
+      '<div><dt>الإجمالي كاش</dt><b>' + U.egp(t.cash) + '</b></div>' +
+      (t.disc ? '<div><dt>خصم الكود</dt><b style="color:var(--ok)">− ' + U.egp(t.disc) + '</b></div>' : '') +
+      '<div><dt>التوصيل والتركيب (الزقازيق)</dt><b>مجاني</b></div>' +
+      '<div><dt>المقدم المطلوب ' + U.ar(pl.downPct) + '٪</dt><b>' + U.egp(pl.down) + '</b></div>' +
+      '<div class="total"><dt>إجمالي التقسيط ' + U.ar(pl.months) + ' شهر</dt><b>' + U.egp(pl.total) + '</b></div>' +
+      '</div>' +
+      '<div class="tiny muted" style="margin-top:8px">قسط السلة ' + U.egp(pl.monthly) + ' × ' + U.ar(pl.months) + ' شهر · القسط الأخير ' + U.egp(pl.lastAmount) + ' (سعر كاش + ربح ' + U.ar(pl.rate) + '٪ على المتبقي بعد المقدم).</div>' +
+      C.checkLine(pl) + '</div>' +
+      serviceTrio() + footer() + '</div>' +
+      '<div class="sticky-cta show"><div class="barrow">' +
+      '<div class="barinfo"><span>هتدفع مقدم</span><b>' + U.egp(pl.down) + '</b></div>' +
+      '<button class="btn" id="toCheckout">إتمام الطلب ›</button></div></div>';
+
+    App.shell('shop', '#/cart', html, { back: '#/', title: 'السلة', sub: U.ar(t.lines.length) + ' منتجات', cart: false });
+
+    U.qsa('[data-q]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var p = b.getAttribute('data-pay').split('|');
-        paySheet(p[0], +p[1]);
+        var id = b.getAttribute('data-id');
+        var cur = (DB.cartLines().filter(function (l) { return l.p.id === id; })[0] || {}).qty || 1;
+        DB.cartSet(id, cur + (+b.getAttribute('data-q')));
+        App.render();
       });
     });
-  }
-
-  function paySheet(orderId, n) {
-    var o = DB.order(orderId);
-    var it = o.installments.filter(function (x) { return x.n === n; })[0];
-    U.sheet('<h3>سداد القسط ' + U.ar(n) + '</h3>' +
-      '<p class="sub" style="margin-bottom:12px">' + U.esc(o.item.name) + ' · ' + U.egp(it.amount) + '</p>' +
-      '<div class="steps">' +
-      '<div class="step"><span class="ic" style="background:var(--deep-soft);color:var(--deep);width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none">' + U.ic('cash') + '</span><span><b>فودافون كاش / إنستاباي</b><span>حوّل على رقم المحل ' + U.ar(S().phone) + ' وابعت صورة التحويل على واتساب.</span></span></div>' +
-      '<div class="step"><span class="ic" style="background:var(--deep-soft);color:var(--deep);width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none">' + U.ic('grid') + '</span><span><b>في الفرع</b><span>' + U.esc(S().address) + '</span></span></div>' +
-      '</div>' +
-      '<button class="btn" id="payDone" style="margin-top:14px">حوّلت المبلغ</button>' +
-      '<button class="btn ghost" id="payCancel" style="margin-top:8px">إلغاء</button>');
-    U.qs('#payCancel').addEventListener('click', U.closeSheet);
-    U.qs('#payDone').addEventListener('click', function () {
-      DB.requestPay(orderId, n);
-      U.closeSheet();
-      U.toast('وصلنا إشعارك، هنأكد التحويل ونحدّث الجدول');
+    U.qsa('[data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        DB.cartRemove(b.getAttribute('data-del'));
+        U.toast('اتشال من السلة');
+        App.render();
+      });
+    });
+    U.qs('#cApply').addEventListener('click', function () {
+      var v = (U.qs('#cCode').value || '').trim().toUpperCase();
+      var cp = S().coupon || {};
+      if (v && v === String(cp.code || '').toUpperCase()) {
+        cartCoupon = { code: cp.code, amount: +cp.amount || 0, label: cp.label || '' };
+        U.toast('الكود اتطبق');
+      } else {
+        cartCoupon = null;
+        U.toast('الكود مش صح');
+      }
       App.render();
     });
-  }
-
-  /* ================= إشعارات ================= */
-  function notes() {
-    var list = DB.notes('customer', App.phone());
-    var html = '<div class="wrap" style="padding-top:14px">' +
-      '<h1 class="h1">الإشعارات</h1>' +
-      (list.length ? '<div class="card pad" style="margin-top:12px">' + list.map(function (n) {
-        return '<div class="lrow"><span class="ic">' + U.ic('bell') + '</span><span class="grow"><b>' + U.esc(n.title) + '</b>' +
-          '<span>' + U.esc(n.body) + '</span><span class="tiny">' + U.d(n.at) + '</span></span></div>';
-      }).join('') + '</div>' : '<div class="empty">' + U.ic('bell') + 'مفيش إشعارات لحد الآن.</div>') +
-      footer() + '</div>';
-    App.shell('shop', '#/notes', html);
-    DB.markRead('customer', App.phone());
-  }
-
-  /* ================= المزيد / معلومات ================= */
-  function info() {
-    var s = S();
-    var html = '<div class="wrap" style="padding-top:14px">' +
-      '<h1 class="h1">عن ' + U.esc(s.shop) + '</h1>' +
-      '<p class="sub">' + U.esc(s.tagline) + ' — بيع كاش وتقسيط بالمرابحة.</p>' +
-
-      '<div class="sechead"><h2 class="h2">شروط التقسيط</h2></div>' +
-      '<div class="card pad small">' +
-      '<div class="stat-line"><span>الحد الأدنى للمقدم</span><b>' + U.ar(s.minDownPct) + '٪</b></div>' +
-      '<div class="stat-line"><span>مدة التقسيط</span><b>من ' + U.ar(6) + ' لـ ' + U.ar(36) + ' شهر</b></div>' +
-      '<div class="stat-line"><span>الحد الأقصى للقسط من الدخل</span><b>' + U.ar(s.maxIncomeShare) + '٪</b></div>' +
-      '<div class="stat-line"><span>التأخير</span><b>بدون زيادة</b></div>' +
-      '<div class="hr"></div>' +
-      '<div class="muted">' + U.esc(s.latePolicy) + '</div></div>' +
-
-      '<div class="sechead"><h2 class="h2">المستندات المطلوبة</h2></div>' +
-      '<div class="card pad small">بطاقة الرقم القومي (سارية) · إثبات دخل (مفردات مرتب أو كشف حساب) · إيصال مرافق · ضامن لو الطلب محتاج.</div>' +
-
-      '<div class="sechead"><h2 class="h2">تواصل معانا</h2></div>' +
-      '<div class="card pad">' +
-      '<div class="lrow"><span class="ic">' + U.ic('phone') + '</span><span class="grow"><b>' + U.ar(s.phone) + '</b><span>اتصال</span></span></div>' +
-      '<a class="lrow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://wa.me/' + U.esc(s.whatsapp) + '">' +
-      '<span class="ic">' + U.ic('phone') + '</span><span class="grow"><b>واتساب</b><span>' + U.ar(s.whatsapp) + '</span></span></a>' +
-      '<div class="lrow"><span class="ic">' + U.ic('grid') + '</span><span class="grow"><b>' + U.esc(s.address) + '</b><span>' + U.esc(s.hours) + '</span></span></div>' +
-      '</div>' +
-
-      '<div class="sechead"><h2 class="h2">للموظفين</h2></div>' +
-      '<div class="card pad"><div class="between"><div><b class="b">دخول لوحة المحل</b><div class="tiny muted">الطلبات · التحصيل · التقارير</div></div>' +
-      '<button class="btn sm ghost" data-go="#/enter">دخول</button></div></div>' +
-      footer() + '</div>';
-    App.shell('shop', '#/info', html);
+    U.qs('#toCheckout').addEventListener('click', function () { App.go('#/checkout'); });
     bindGo();
   }
 
-  /* ================= دخول الأدوار ================= */
-  function enter() {
-    var html = '<div class="gate">' +
-      '<img class="logo" src="./assets/img/icon-192.png" alt="' + U.esc(S().shop) + '">' +
-      '<div><h1>' + U.esc(S().shop) + '</h1><p>' + U.esc(S().tagline) + ' — نسخة تجريبية</p></div>' +
-      '<div class="doors">' +
-      '<button class="door" data-role="customer">' +
-      '<span class="ic">' + U.ic('user') + '</span><span class="grow"><b>عميل</b><span>تصفح، احسب قسطك، قدّم طلب وتابع أقساطك</span></span><span class="go">' + U.ic('chev') + '</span></button>' +
-      '<button class="door" data-role="staff">' +
-      '<span class="ic">' + U.ic('receipt') + '</span><span class="grow"><b>موظف</b><span>طلبات التقسيط، العملاء، وتسجيل التحصيل</span></span><span class="go">' + U.ic('chev') + '</span></button>' +
-      '<button class="door" data-role="manager">' +
-      '<span class="ic">' + U.ic('chart') + '</span><span class="grow"><b>مدير</b><span>كل حاجة + خطط التقسيط والتقارير</span></span><span class="go">' + U.ic('chev') + '</span></button>' +
-      '</div>' +
-      '<div class="foot">النسخة دي تجريبية: الدخول بالأدوار من غير كلمة سر، والبيانات محفوظة على الجهاز.<br>لما نركّب الحسابات الحقيقية، كل موظف هيبقى له دخول باسمه.</div>' +
-      '</div>';
-    App.shell('shop', '', html, { nav: false });
-    U.qsa('.door').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var role = b.getAttribute('data-role');
-        if (role === 'customer') {
-          DB.setSession(null);
-          App.go('#/');
-          return;
-        }
-        DB.setSession({ role: role, name: role === 'manager' ? 'محمد جمال (مدير)' : 'أ. سعيد (موظف)' });
-        App.go('#/admin');
+  /* ================= إتمام الطلب ================= */
+  function blankCheckout() {
+    var last = DB.ordersByPhone(App.phone())[0];
+    return {
+      step: 1, name: last ? last.customer.name : '', phone: App.phone() || '',
+      address: last ? last.customer.address : '', city: 'الزقازيق',
+      months: +S().defaultMonths || 12, downPct: +S().defaultDownPct || 20,
+      docs: {}, agree: false
+    };
+  }
+
+  function checkout() {
+    var t = cartTotals();
+    if (!t.lines.length) { App.go('#/cart'); return; }
+    if (!co) co = blankCheckout();
+    var pl = C.plan(t.net, co.downPct, co.months);
+    var st = co;
+
+    function stepper() {
+      var labels = ['البيانات', 'التقسيط', 'التأكيد'];
+      return '<div class="stepper">' + labels.map(function (l, i) {
+        var n = i + 1;
+        var cls = st.step === n ? 'on' : (st.step > n ? 'done' : '');
+        return '<div class="sstep ' + cls + '"><i>' + (st.step > n ? U.ic('check') : U.ar(n)) + '</i><span>' + l + '</span></div>';
+      }).join('<div class="sline"></div>') + '</div>';
+    }
+
+    function body() {
+      if (st.step === 1) {
+        return '<div class="card pad">' +
+          '<div class="fld"><label>الاسم</label><input id="f_name" value="' + U.esc(st.name) + '" placeholder="الاسم رباعي"></div>' +
+          '<div class="fld"><label>الموبايل (والواتساب)</label><input id="f_phone" type="tel" inputmode="numeric" maxlength="11" value="' + U.esc(st.phone) + '" placeholder="01xxxxxxxxx"></div>' +
+          '<div class="fld"><label>العنوان</label><input id="f_address" value="' + U.esc(st.address) + '" placeholder="الشارع ورقم العمارة والعلامة"></div>' +
+          '</div>' +
+          '<button class="btn" id="next1" style="margin-top:12px">التالي: التقسيط ›</button>';
+      }
+      if (st.step === 2) {
+        var opts = plans().map(function (p) {
+          var q = C.plan(t.net, st.downPct, p.months);
+          return '<label class="planrow' + (+st.months === +p.months ? ' on' : '') + '" data-plan="' + p.months + '">' +
+            '<span class="pr"><b>' + U.ar(p.months) + ' شهر</b><i>' + U.egp(q.monthly) + '/شهر</i></span>' +
+            '<span class="pd"><i>مقدم ' + U.egp(q.down) + '</i><i>إجمالي ' + U.egp(q.total) + '</i></span>' +
+            '<span class="dot"></span></label>';
+        }).join('');
+        var ups = [['nid', 'بطاقة الرقم القومي'], ['income', 'إثبات دخل'], ['utility', 'إيصال مرافق']].map(function (u) {
+          var d = !!st.docs[u[0]];
+          return '<label class="uprow' + (d ? ' on' : '') + '" data-doc="' + u[0] + '">' + U.ic(d ? 'check' : 'doc') +
+            '<span>' + u[1] + '</span><input type="file" accept="image/*,application/pdf" style="display:none"></label>';
+        }).join('');
+        return '<div class="card pad">' +
+          '<div class="between"><b class="b">خطة التقسيط</b><span class="tiny muted">ربح ' + U.ar(rateOf(st.months)) + '٪ · مقدم ' + U.ar(st.downPct) + '٪</span></div>' +
+          '<div class="plans">' + opts + '</div>' +
+          '<div class="tiny muted" style="margin-top:8px">المقدم ' + U.egp(pl.down) + ' · المتبقي ' + U.egp(pl.payable) + ' · القسط الأخير ' + U.egp(pl.lastAmount) + '</div>' +
+          C.checkLine(pl) + '</div>' +
+          '<div class="card pad" style="margin-top:10px"><b class="b">المستندات المطلوبة</b>' +
+          '<div class="tiny muted" style="margin:4px 0 8px">صوّر الورق بالموبايل وارفعه هنا (اختياري في النسخة التجريبية).</div>' +
+          '<div class="ups">' + ups + '</div></div>' +
+          '<div class="inline-fields" style="margin-top:12px">' +
+          '<button class="btn ghost" id="prev2">رجوع</button>' +
+          '<button class="btn" id="next2">التالي: التأكيد ›</button></div>';
+      }
+      var items = t.lines.map(function (l) {
+        return '<div class="lrow" style="border:0;padding:6px 0">' +
+          '<span class="art sm">' + U.artSVG(l.p.art, l.p.tone) + '</span>' +
+          '<div class="grow"><b>' + U.esc(l.p.name) + '</b><span>' + U.esc(l.p.brand) + ' · ' + U.ar(l.qty) + ' قطعة</span></div>' +
+          '<div class="end"><b>' + U.num(l.line) + '</b><span class="tiny muted">ج.م</span></div></div>';
+      }).join('');
+      return '<div class="card pad">' +
+        '<div class="between"><b class="b">الطلب</b><span class="pill gold">' + U.ar(t.lines.length) + ' منتج · سعر كاش</span></div>' +
+        items +
+        '<div class="summary" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">' +
+        '<div><dt>سعر الكاش</dt><b>' + U.egp(t.net) + '</b></div>' +
+        '<div><dt>المقدم</dt><b>' + U.egp(pl.down) + '</b></div>' +
+        '<div><dt>القسط الشهري</dt><b>' + U.egp(pl.monthly) + ' × ' + U.ar(pl.months) + '</b></div>' +
+        '<div class="total"><dt>إجمالي سعر البيع</dt><b>' + U.egp(pl.total) + '</b></div></div></div>' +
+        '<div class="card pad" style="margin-top:10px"><b class="b">بياناتك</b>' +
+        '<div class="summary" style="margin-top:8px">' +
+        '<div><dt>الاسم</dt><b>' + U.esc(st.name || '—') + '</b></div>' +
+        '<div><dt>الموبايل</dt><b>' + U.ar(st.phone || '—') + '</b></div>' +
+        '<div><dt>العنوان</dt><b>' + U.esc(st.address || '—') + '</b></div>' +
+        '<div><dt>المستندات</dt><b>' + U.ar(Object.keys(st.docs).length) + ' ملف</b></div></div></div>' +
+        '<label class="check" style="margin-top:10px"><input type="checkbox" id="agree"' + (st.agree ? ' checked' : '') + '>' +
+        '<span>أقرّ بصحة البيانات، وأعلم إن ده بيع بالمرابحة بسعر كلي ' + U.egp(pl.total) + ' على ' + U.ar(pl.months) + ' شهر، وإن المحل له حق الاستعلام الائتماني.</span></label>' +
+        '<div class="inline-fields" style="margin-top:12px">' +
+        '<button class="btn ghost" id="prev3">رجوع</button>' +
+        '<button class="btn" id="send">' + U.ic('check') + 'تأكيد الطلب</button></div>';
+    }
+
+    var html = '<div class="wrap" style="padding-top:12px">' + stepper() + body() + '</div>' +
+      '<div class="sticky-cta show"><div class="barrow">' +
+      '<div class="barinfo"><span>هتدفع مقدم</span><b>' + U.egp(pl.down) + '</b></div>' +
+      '<button class="btn" id="barNext">' + (st.step < 3 ? 'التالي ›' : 'تأكيد الطلب') + '</button></div></div>';
+
+    App.shell('shop', '', html, { back: '#/cart', title: 'إتمام الطلب', sub: '٣ خطوات · البيانات والتقسيط والتأكيد', cart: false });
+
+    function next() {
+      if (st.step === 1) {
+        st.name = U.qs('#f_name').value.trim();
+        st.phone = U.qs('#f_phone').value.replace(/\D/g, '');
+        st.address = U.qs('#f_address').value.trim();
+        if (st.name.split(/\s+/).length < 2) return U.toast('اكتب اسمك');
+        if (!/^01[0-9]{9}$/.test(st.phone)) return U.toast('رقم الموبايل مش مظبوط');
+        if (!st.address) return U.toast('اكتب العنوان');
+        App.setPhone(st.phone);
+        st.step = 2; App.render(); return;
+      }
+      if (st.step === 2) { st.step = 3; App.render(); return; }
+      send();
+    }
+    function send() {
+      if (!st.agree) return U.toast('لازم توافق على الإقرار الأول');
+      var items = t.lines.map(function (l) {
+        return { productId: l.p.id, name: l.p.name, brand: l.p.brand, art: l.p.art, tone: l.p.tone, cat: l.p.cat, price: l.p.price, qty: l.qty };
+      });
+      var o = DB.addOrder({
+        items: items, downPct: st.downPct, months: st.months, status: 'review',
+        coupon: cartCoupon ? { code: cartCoupon.code, amount: t.disc } : null,
+        customer: { name: st.name, nid: '', phone: st.phone, city: st.city, address: st.address, job: '', employer: '', income: 0 },
+        docs: Object.keys(st.docs).map(function (k) { return { kind: DOCL[k] || k, name: st.docs[k] }; })
+      });
+      DB.cartClear();
+      cartCoupon = null;
+      co = null;
+      done(o);
+    }
+    var n1 = U.qs('#next1'), n2 = U.qs('#next2'), s1 = U.qs('#send');
+    if (n1) n1.addEventListener('click', next);
+    if (n2) n2.addEventListener('click', next);
+    if (s1) s1.addEventListener('click', send);
+    var p2 = U.qs('#prev2'); if (p2) p2.addEventListener('click', function () { st.step = 1; App.render(); });
+    var p3 = U.qs('#prev3'); if (p3) p3.addEventListener('click', function () { st.step = 2; App.render(); });
+    var ag = U.qs('#agree'); if (ag) ag.addEventListener('change', function (e) { st.agree = e.target.checked; });
+    U.qs('#barNext').addEventListener('click', next);
+    U.qsa('[data-plan]').forEach(function (b) {
+      b.addEventListener('click', function () { st.months = +b.getAttribute('data-plan'); App.render(); });
+    });
+    U.qsa('[data-doc]').forEach(function (lb) {
+      var k = lb.getAttribute('data-doc');
+      var inp = lb.querySelector('input[type=file]');
+      lb.addEventListener('click', function (e) { if (e.target !== inp) inp.click(); });
+      inp.addEventListener('change', function () {
+        if (inp.files && inp.files[0]) { st.docs[k] = inp.files[0].name; App.render(); }
       });
     });
   }
 
+  function done(o) {
+    var html = '<div class="wrap" style="padding-top:24px">' +
+      '<div class="card pad" style="text-align:center;border-color:var(--ok)">' +
+      '<div class="okmark">' + U.ic('check') + '</div>' +
+      '<h1 class="h1" style="font-size:20px">وصلنا طلبك</h1>' +
+      '<p class="sub">رقم الطلب <b class="mono">' + U.esc(o.code) + '</b><br>هنكلمك على ' + U.ar(o.customer.phone) + ' خلال ٢٤ ساعة.</p>' +
+      '</div>' +
+      '<div class="card pad" style="margin-top:12px"><div class="summary">' +
+      '<div><dt>الطلب</dt><b>' + U.ar(o.itemsCount) + ' منتج</b></div>' +
+      '<div><dt>المقدم</dt><b>' + U.egp(o.plan.down) + '</b></div>' +
+      '<div><dt>القسط الشهري</dt><b>' + U.egp(o.plan.monthly) + ' × ' + U.ar(o.plan.months) + '</b></div>' +
+      '<div class="total"><dt>إجمالي سعر البيع</dt><b>' + U.egp(o.plan.total) + '</b></div></div></div>' +
+      '<div class="inline-fields" style="margin-top:14px">' +
+      '<button class="btn ghost" data-go="#/">الرئيسية</button>' +
+      '<button class="btn" data-go="#/orders">طلباتي</button></div>' +
+      footer() + '</div>';
+    App.shell('shop', '#/orders', html);
+    bindGo();
+  }
+
+  /* ================= طلباتي ================= */
+  var ordTab = 'all';
+  var STATUS = {
+    new: { t: 'قيد التجهيز', c: 'gold' },
+    review: { t: 'قيد المراجعة', c: 'gold' },
+    approved: { t: 'جاري', c: 'ok' },
+    rejected: { t: 'ملغي', c: 'bad' },
+    delivered: { t: 'تم التسليم', c: 'ok' },
+    completed: { t: 'مكتمل', c: 'ok' },
+    canceled: { t: 'ملغي', c: 'bad' }
+  };
+  function stOf(o) { return STATUS[o.status] || { t: o.status, c: 'grey' }; }
+  function tabMatch(o, tab) {
+    if (tab === 'all') return true;
+    if (tab === 'active') return ['new', 'review', 'approved'].indexOf(o.status) >= 0;
+    if (tab === 'done') return ['delivered', 'completed'].indexOf(o.status) >= 0;
+    if (tab === 'cancel') return ['rejected', 'canceled'].indexOf(o.status) >= 0;
+    return true;
+  }
+
+  function orders() {
+    var ph = App.phone();
+    var mine = ph ? DB.ordersByPhone(ph) : [];
+    var list = mine.filter(function (o) { return tabMatch(o, ordTab); });
+
+    var nextCard = '';
+    var approved = mine.filter(function (o) { return o.status === 'approved'; });
+    if (approved.length) {
+      var best = null;
+      approved.forEach(function (o) {
+        var s = C.orderStats(o);
+        if (s.next && (!best || new Date(s.next.due) < new Date(best.it.due))) best = { o: o, it: s.next, s: s };
+      });
+      if (best) {
+        nextCard = '<div class="nextcard">' +
+          '<div class="between"><span class="tiny">القسط الجاي</span><b class="mono">' + U.egp(best.it.amount) + '</b></div>' +
+          '<div class="between" style="margin-top:2px"><span class="tiny">' + U.d(best.it.due) + '</span>' +
+          '<span class="pill gold">' + U.esc(best.o.code) + '</span></div>' +
+          '<div class="ncgrid">' +
+          '<div><span>أقساط متبقية</span><b>' + U.ar(best.s.count - best.s.paidCount) + '</b></div>' +
+          '<div><span>إجمالي متبقي</span><b>' + U.egp(best.s.remaining) + '</b></div>' +
+          '</div></div>';
+      }
+    }
+
+    var cards = list.map(function (o) {
+      var st = stOf(o);
+      var thumbs = (o.items || [o.item]).slice(0, 3).map(function (it) {
+        return '<span class="art xs">' + U.artSVG(it.art, it.tone) + '</span>';
+      }).join('');
+      var title = o.itemsCount > 1
+        ? (o.items[0].name + ' + ' + U.ar(o.itemsCount - 1))
+        : o.items[0].name;
+      return '<div class="ocard">' +
+        '<div class="between"><span class="pill ' + st.c + '">' + st.t + '</span>' +
+        '<span class="tiny muted">طلب <b class="mono">' + U.esc(o.code) + '</b> · ' + U.dm(o.createdAt) + '</span></div>' +
+        '<div class="othumbs">' + thumbs + '</div>' +
+        '<b class="otitle">' + U.esc(title) + '</b>' +
+        '<span class="tiny muted">توصيل وتركيب · ' + U.esc(o.customer.city || 'الزقازيق') + '</span>' +
+        '<div class="ofoot"><div class="osum"><b>' + U.egp(o.plan.total) + '</b>' +
+        '<span class="tiny muted">قسط ' + U.egp(o.plan.monthly) + ' × ' + U.ar(o.plan.months) + '</span></div>' +
+        '<div class="obtns"><button class="btn xs ghost" data-od="' + o.id + '">تفاصيل</button>' +
+        (o.status === 'approved' ? '<button class="btn xs" data-ot="' + o.id + '">تتبع</button>' : '') + '</div></div>' +
+        '</div>';
+    }).join('');
+
+    var body;
+    if (!ph) {
+      body = '<div class="card pad" style="margin-top:12px"><b class="b">طلباتي</b>' +
+        '<p class="sub" style="margin:4px 0 10px">اكتب رقم الموبايل اللي قدّمت بيه الطلب.</p>' +
+        '<div class="fld"><input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" value="' + U.esc(ph) + '"></div>' +
+        '<button class="btn" id="phGo">دخول</button></div>';
+    } else {
+      body = '<div class="tabs">' + [['all', 'الكل'], ['active', 'جاري'], ['done', 'مكتمل'], ['cancel', 'ملغي']].map(function (t) {
+        return '<button class="tab' + (ordTab === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div>' +
+        nextCard +
+        (list.length ? cards : '<div class="empty">' + U.ic('receipt') + 'مفيش طلبات في التبويب ده.</div>') +
+        '<div class="card pad small" style="margin-top:12px">' + U.ic('shield') + ' ضمان سنة على كل جهاز · استبدال خلال ١٤ يوم · توصيل وتركيب مجاني داخل الزقازيق.</div>' +
+        '<div class="card pad" style="margin-top:10px"><div class="between"><div><b class="b">عندك مشكلة في طلب؟</b>' +
+        '<div class="tiny muted">المدير محمد جمال · ' + U.ar(S().phone) + '</div></div>' +
+        '<a class="btn xs" href="https://wa.me/' + S().whatsapp + '" target="_blank" rel="noopener">مراسلة</a></div></div>';
+    }
+
+    var html = '<div class="wrap" style="padding-top:12px">' + body + footer() + '</div>';
+    App.shell('shop', '#/orders', html, { back: '#/', title: 'طلباتي', sub: ph ? U.ar(mine.length) + ' طلب' : 'ادخل برقم الموبايل', cart: true });
+
+    var phGo = U.qs('#phGo');
+    if (phGo) phGo.addEventListener('click', function () {
+      var v = (U.qs('#ph').value || '').replace(/\D/g, '');
+      if (!/^01[0-9]{9}$/.test(v)) return U.toast('رقم الموبايل مش مظبوط');
+      App.setPhone(v); App.render();
+    });
+    U.qsa('[data-tab]').forEach(function (b) {
+      b.addEventListener('click', function () { ordTab = b.getAttribute('data-tab'); App.render(); });
+    });
+    U.qsa('[data-od]').forEach(function (b) {
+      b.addEventListener('click', function () { orderSheet(DB.order(b.getAttribute('data-od')), 'd'); });
+    });
+    U.qsa('[data-ot]').forEach(function (b) {
+      b.addEventListener('click', function () { orderSheet(DB.order(b.getAttribute('data-ot')), 't'); });
+    });
+    bindGo();
+  }
+
+  function orderSheet(o, mode) {
+    if (!o) return;
+    var st = stOf(o);
+    var s = C.orderStats(o);
+    var rows = (o.items || [o.item]).map(function (it) {
+      return '<div class="lrow" style="border:0;padding:6px 0"><span class="art sm">' + U.artSVG(it.art, it.tone) + '</span>' +
+        '<div class="grow"><b>' + U.esc(it.name) + '</b><span>' + U.esc(it.brand) + ' · ' + U.ar(it.qty || 1) + ' قطعة</span></div>' +
+        '<div class="end"><b>' + U.num((it.price || 0) * (it.qty || 1)) + '</b><span class="tiny muted">ج.م</span></div></div>';
+    }).join('');
+    var inst = (o.installments || []).map(function (it) {
+      return '<div class="stat-line"><span>' + U.ar(it.n) + ' · ' + U.d(it.due) + '</span><b>' + U.egp(it.amount) +
+        (it.paidAt ? ' ✓' : '') + '</b></div>';
+    }).join('');
+    var html = '<h3>طلب ' + U.esc(o.code) + '</h3>' +
+      '<div class="between" style="margin:6px 0 10px"><span class="pill ' + st.c + '">' + st.t + '</span>' +
+      '<span class="tiny muted">' + U.d(o.createdAt) + '</span></div>' +
+      rows +
+      '<div class="hr"></div>' +
+      '<div class="summary">' +
+      '<div><dt>سعر الكاش</dt><b>' + U.egp(o.plan.cash) + '</b></div>' +
+      '<div><dt>المقدم</dt><b>' + U.egp(o.plan.down) + '</b></div>' +
+      '<div><dt>القسط الشهري</dt><b>' + U.egp(o.plan.monthly) + ' × ' + U.ar(o.plan.months) + '</b></div>' +
+      '<div><dt>المدفوع</dt><b>' + U.egp(s.paid) + '</b></div>' +
+      '<div class="total"><dt>إجمالي سعر البيع</dt><b>' + U.egp(o.plan.total) + '</b></div></div>' +
+      C.checkLine(o.plan, C.verifyOrder(o)) +
+      (inst ? '<div class="hr"></div><b class="b">جدول الأقساط</b>' + inst : '') +
+      '<div class="tiny muted" style="margin-top:10px">' + (mode === 't' ? 'الطلب بيتحرك في الفرع، وهنكلمك على كل خطوة.' : 'التفاصيل اللي فوق هي نسخة الطلب المسجلة عندنا.') + '</div>';
+    U.sheet(html);
+  }
+
+  /* ================= حسابي ================= */
+  function me() {
+    var ph = App.phone();
+    var mine = ph ? DB.ordersByPhone(ph) : [];
+    var latest = mine[0];
+    var name = latest ? latest.customer.name : '';
+    var approved = mine.filter(function (o) { return o.status === 'approved'; });
+    var monthly = approved.reduce(function (s, o) { return s + (o.plan.monthly || 0); }, 0);
+    var active = mine.filter(function (o) { return ['new', 'review', 'approved'].indexOf(o.status) >= 0; }).length;
+
+    var planCard = '';
+    if (approved.length) {
+      var o = approved[0], s = C.orderStats(o);
+      var boxes = (o.installments || []).map(function (it) {
+        return '<i class="' + (it.paidAt ? 'on' : '') + '"></i>';
+      }).join('');
+      planCard = '<div class="card pad" style="margin-top:12px">' +
+        '<div class="between"><b class="b">خطة الأقساط</b><span class="pill gold">' + U.ar(o.plan.months) + ' شهر</span></div>' +
+        '<div class="pboxes">' + boxes + '</div>' +
+        '<div class="summary" style="margin-top:10px">' +
+        '<div><dt>المقدم المدفوع</dt><b>' + U.egp(o.plan.down) + '</b></div>' +
+        '<div><dt>متبقي ' + U.ar(o.plan.months) + ' قسط</dt><b>' + U.egp(s.remaining) + '</b></div>' +
+        '<div class="total"><dt>القسط الجاي</dt><b>' + (s.next ? U.d(s.next.due) : '—') + ' · ' + U.egp(s.next ? s.next.amount : 0) + '</b></div></div></div>';
+    }
+
+    var rows = [
+      ['بياناتي', 'الاسم، الموبايل، الرقم القومي', 'user', 'data'],
+      ['عناويني', U.esc(latest ? latest.customer.address : 'لسه مفيش عنوان محفوظ'), 'shield', 'addr'],
+      ['خطط الأقساط', '٥ خطط من ٦ لـ ٣٦ شهر', 'calendar', 'plans'],
+      ['المفضلة', 'المنتجات اللي حفظتها', 'heart', 'fav'],
+      ['الإشعارات', 'تذكير قبل القسط بـ ٣ أيام', 'bell', 'notes'],
+      ['المساعدة والضمان', 'الاسترجاع، الصيانة، الشكاوى', 'info', 'help']
+    ].map(function (r) {
+      return '<div class="lrow" data-me="' + r[3] + '"><span class="ic">' + U.ic(r[2]) + '</span>' +
+        '<div class="grow"><b>' + r[0] + '</b><span>' + r[1] + '</span></div>' +
+        '<span class="muted">' + U.ic('chev') + '</span></div>';
+    }).join('');
+
+    var html = '<div class="wrap" style="padding-top:12px">' +
+      '<div class="acct">' +
+      '<div class="between"><div class="who"><span class="ava">' + U.initials(name || '؟') + '</span>' +
+      '<div><b>' + U.esc(name || 'أهلاً بيك') + '</b>' +
+      '<span class="tiny">' + (ph ? U.ar(ph) : 'ادخل برقم الموبايل') + '</span></div></div>' +
+      '<span class="pill gold">' + (ph ? 'حساب موثق' : 'زائر') + '</span></div>' +
+      '<div class="acctgrid">' +
+      '<div><b>' + U.ar(mine.length) + '</b><span>طلبات</span></div>' +
+      '<div><b>' + U.ar(active) + '</b><span>جاري</span></div>' +
+      '<div><b>' + U.egp(monthly) + '</b><span>قسط شهري</span></div>' +
+      '</div></div>' +
+      (ph ? '' : '<div class="card pad" style="margin-top:12px"><b class="b">ادخل برقم الموبايل</b>' +
+        '<div class="fld" style="margin-top:8px"><input id="mph" type="tel" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx"></div>' +
+        '<button class="btn" id="mphGo">دخول</button></div>') +
+      '<div class="card pad" style="margin-top:12px;padding-top:4px;padding-bottom:4px">' + rows + '</div>' +
+      planCard +
+      '<div class="card pad" style="margin-top:10px"><div class="between"><div><b class="b">كلّمنا على واتساب</b>' +
+      '<div class="tiny muted">المدير محمد جمال · ' + U.ar(S().phone) + '</div></div>' +
+      '<a class="btn xs" href="https://wa.me/' + S().whatsapp + '" target="_blank" rel="noopener">' + U.ic('whatsapp') + 'مراسلة</a></div></div>' +
+      footer() + '</div>';
+
+    App.shell('shop', '#/me', html, { back: '#/', title: 'حسابي', sub: ph ? U.ar(ph) : 'لسه مسجلتش', cart: true });
+
+    var go = U.qs('#mphGo');
+    if (go) go.addEventListener('click', function () {
+      var v = (U.qs('#mph').value || '').replace(/\D/g, '');
+      if (!/^01[0-9]{9}$/.test(v)) return U.toast('رقم الموبايل مش مظبوط');
+      App.setPhone(v); App.render();
+    });
+    U.qsa('[data-me]').forEach(function (r) {
+      r.addEventListener('click', function () { meSheet(r.getAttribute('data-me'), mine); });
+    });
+    bindGo();
+  }
+
+  function meSheet(kind, mine) {
+    var o = mine && mine[0];
+    if (kind === 'plans') {
+      U.sheet('<h3>خطط التقسيط</h3><p class="sub" style="margin-bottom:10px">الربح ثابت وقت العقد على المتبقي بعد المقدم.</p>' +
+        plans().map(function (p) {
+          return '<div class="stat-line"><span>' + U.ar(p.months) + ' شهر</span><b>ربح ' + U.ar(p.rate) + '٪</b></div>';
+        }).join(''));
+      return;
+    }
+    if (kind === 'data') {
+      U.sheet('<h3>بياناتي</h3>' + (o ? '<div class="summary" style="margin-top:8px">' +
+        '<div><dt>الاسم</dt><b>' + U.esc(o.customer.name) + '</b></div>' +
+        '<div><dt>الموبايل</dt><b>' + U.ar(o.customer.phone) + '</b></div>' +
+        '<div><dt>العنوان</dt><b>' + U.esc(o.customer.address) + '</b></div>' +
+        '<div><dt>المدينة</dt><b>' + U.esc(o.customer.city) + '</b></div></div>'
+        : '<p class="sub" style="margin-top:8px">لسه مفيش بيانات محفوظة. أول طلب هيتسجل هنا.</p>'));
+      return;
+    }
+    if (kind === 'addr') {
+      U.sheet('<h3>عناويني</h3><p class="sub" style="margin-top:8px">' +
+        (o ? U.esc(o.customer.address) + ' — ' + U.esc(o.customer.city) : 'لسه مفيش عنوان محفوظ') + '</p>');
+      return;
+    }
+    if (kind === 'help') {
+      U.sheet('<h3>المساعدة والضمان</h3><div class="summary" style="margin-top:8px">' +
+        '<div><dt>الضمان</dt><b>' + U.esc(S().warranty) + '</b></div>' +
+        '<div><dt>التوصيل</dt><b>' + U.esc(S().delivery) + '</b></div>' +
+        '<div><dt>التأخير</dt><b>' + U.esc(S().latePolicy) + '</b></div>' +
+        '<div><dt>الاسترجاع</dt><b>١٤ يوم على الأجهزة غير المستخدمة</b></div></div>');
+      return;
+    }
+    if (kind === 'fav') {
+      U.sheet('<h3>المفضلة</h3><p class="sub" style="margin-top:8px">اضغط على القلب في أي منتج وهيتحفظ هنا.</p>');
+      return;
+    }
+    U.sheet('<h3>الإشعارات</h3><p class="sub" style="margin-top:8px">بنبعت تذكير قبل القسط بـ ٣ أيام على واتساب.</p>');
+  }
+
+  /* ================= دخول المحل ================= */
+  function enter() {
+    var s = S();
+    var html = '<div class="gate">' +
+      '<div class="logobox rh">RH</div>' +
+      '<h1>' + U.esc(s.shop) + '</h1>' +
+      '<p>' + U.esc(s.tagline) + ' · نسخة تجريبية</p>' +
+      '<div class="doors">' +
+      '<button class="door" data-role="manager"><span class="ic">' + U.ic('shield') + '</span>' +
+      '<span class="grow"><b>مدير المحل</b><span>محمد جمال · كل الصلاحيات</span></span><span class="go">' + U.ic('chev') + '</span></button>' +
+      '<button class="door" data-role="staff"><span class="ic">' + U.ic('users') + '</span>' +
+      '<span class="grow"><b>موظف</b><span>طلبات وتحصيل من غير إعدادات</span></span><span class="go">' + U.ic('chev') + '</span></button>' +
+      '</div>' +
+      '<div class="inline-fields" style="margin-top:4px"><button class="btn ghost" data-go="#/">رجوع للمتجر</button></div>' +
+      '<div class="foot">الدخول بالأدوار بدون كلمة سر لحد ما نركّب الحسابات.</div></div>';
+    App.shell('shop', '', html, { nav: false });
+    U.qsa('[data-role]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var role = b.getAttribute('data-role');
+        DB.setSession({ role: role, name: role === 'manager' ? 'محمد جمال (مدير)' : 'أ. سارة (موظف)' });
+        App.go('#/admin');
+      });
+    });
+    bindGo();
+  }
+
+  /* ================= الإشعارات ================= */
+  function notes() {
+    var ph = App.phone();
+    var list = DB.notes('customer', ph);
+    var html = '<div class="wrap" style="padding-top:12px">' +
+      (list.length ? list.map(function (n) {
+        return '<div class="card pad" style="margin-bottom:8px"><div class="between"><b class="b">' + U.esc(n.title) + '</b>' +
+          '<span class="tiny muted">' + U.dm(n.at) + '</span></div>' +
+          '<div class="small" style="margin-top:4px">' + U.esc(n.body) + '</div></div>';
+      }).join('') : '<div class="empty">' + U.ic('bell') + 'مفيش إشعارات لحد دلوقتي.</div>') +
+      footer() + '</div>';
+    App.shell('shop', '', html, { back: '#/', title: 'الإشعارات', sub: U.ar(list.length) + ' إشعار', cart: false });
+    DB.markRead('customer', ph);
+    bindGo();
+  }
+
+  /* ================= عن المحل ================= */
+  function info() {
+    var s = S();
+    var html = '<div class="wrap" style="padding-top:12px">' +
+      '<div class="card pad"><b class="b" style="font-size:16px">' + U.esc(s.shop) + '</b>' +
+      '<div class="tiny muted">' + U.esc(s.tagline) + '</div>' +
+      '<div class="hr"></div>' +
+      '<div class="lrow"><span class="ic">' + U.ic('shield') + '</span><div class="grow"><b>العنوان</b><span>' + U.esc(s.address) + '</span></div></div>' +
+      '<div class="lrow"><span class="ic">' + U.ic('clock') + '</span><div class="grow"><b>المواعيد</b><span>' + U.esc(s.hours) + '</span></div></div>' +
+      '<a class="lrow" href="tel:' + s.phone + '"><span class="ic">' + U.ic('phone') + '</span><div class="grow"><b>التليفون</b><span>' + U.ar(s.phone) + '</span></div></a>' +
+      '<a class="lrow" href="https://wa.me/' + s.whatsapp + '" target="_blank" rel="noopener"><span class="ic">' + U.ic('whatsapp') + '</span><div class="grow"><b>واتساب</b><span>' + U.ar(s.phone) + '</span></div></a>' +
+      '</div>' +
+      '<div class="card pad" style="margin-top:10px"><b class="b">سياسة البيع</b>' +
+      '<div class="small" style="margin-top:6px;line-height:1.8">' + U.esc(s.delivery) + '<br>' + U.esc(s.warranty) + '<br>' + U.esc(s.latePolicy) + '</div></div>' +
+      '<div class="card pad" style="margin-top:10px"><b class="b">خطط التقسيط</b>' +
+      plans().map(function (p) {
+        return '<div class="stat-line"><span>' + U.ar(p.months) + ' شهر</span><b>ربح ' + U.ar(p.rate) + '٪</b></div>';
+      }).join('') + '</div>' +
+      footer() + '</div>';
+    App.shell('shop', '', html, { back: '#/', title: 'عن ' + s.shop, sub: 'بيانات المحل والسياسات', cart: false });
+    bindGo();
+  }
+
   w.CUST = {
-    home: home, category: category, product: product, apply: apply, track: track,
-    my: my, notes: notes, info: info, enter: enter,
-    statusPill: statusPill, footer: footer, pcard: pcard, bindGo: bindGo
+    home: home, search: search, category: category, product: product, cart: cart,
+    checkout: checkout, orders: orders, me: me, enter: enter, notes: notes, info: info, done: done, bindGo: bindGo
   };
 })(window);

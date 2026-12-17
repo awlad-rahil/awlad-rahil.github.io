@@ -2,17 +2,27 @@
 (function (w) {
   'use strict';
   var U = w.U, S = w.SIRAJ, C = w.CALC;
-  var KEY = 'siraj_db_v3';
+  var KEY = 'siraj_db_v4';
   var db = null;
 
   function uid(p) { return (p || 'id') + '-' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
-  function code() {
-    var n = Math.floor(100000 + Math.random() * 899999);
-    return 'SJ-' + n;
+  function nextCode() {
+    var max = 1041;
+    ((db && db.orders) || []).forEach(function (o) {
+      var n = parseInt(String(o.code || '').replace(/\D/g, ''), 10);
+      if (n > max) max = n;
+    });
+    return String(max + 1);
   }
 
   function mkOrder(o) {
-    var p = C.plan(o.price, o.downPct, o.months);
+    var items = (o.items && o.items.length) ? o.items : [{
+      productId: o.productId, name: o.name, brand: o.brand, art: o.art, tone: o.tone,
+      cat: o.cat, price: +o.price || 0, qty: 1
+    }];
+    var price = 0;
+    items.forEach(function (it) { price += (+it.price || 0) * (+it.qty || 1); });
+    var p = C.plan(price, o.downPct, o.months);
     var created = o.created || U.todayISO();
     var st = o.status || 'new';
     var inst = (st === 'approved') ? C.schedule(o.approvedAt || created, p) : [];
@@ -24,14 +34,17 @@
     }
     return {
       id: o.id || uid('ord'),
-      code: o.code || code(),
+      code: o.code || null,
       createdAt: created,
       approvedAt: o.approvedAt || null,
       status: st,
       customer: o.customer,
       guarantor: o.guarantor || null,
       docs: o.docs || [],
-      item: { productId: o.productId, name: o.name, brand: o.brand, art: o.art, tone: o.tone, cat: o.cat },
+      items: items,
+      itemsCount: items.length,
+      item: items[0],
+      coupon: o.coupon || null,
       plan: p,
       installments: inst,
       decision: o.decision || null,
@@ -46,7 +59,7 @@
 
     var orders = [
       mkOrder({
-        status: 'approved', createdAt: m(4), approvedAt: m(4), productId: 'p1', name: 'ثلاجة توشيبا ١٦ قدم نوفروست',
+        status: 'approved', createdAt: m(4), approvedAt: m(4), code: '0998', productId: 'p1', name: 'تلاجة توشيبا ١٦ قدم نوفروست',
         brand: 'توشيبا', art: 'fridge', tone: 2, cat: 'appliances', price: 42500, downPct: 20, months: 12, paidCount: 4,
         customer: { name: 'أحمد سمير عبد الحميد', nid: '30205120101234', phone: '01012345678', city: 'الزقازيق',
           address: '٧ شارع الجيش، الزقازيق', job: 'محاسب', employer: 'شركة النيل للتجارة', income: 12000 },
@@ -55,7 +68,7 @@
         decision: { by: 'محمد جمال (مدير)', at: m(4), reason: '' }
       }),
       mkOrder({
-        status: 'approved', createdAt: m(4), approvedAt: m(4), productId: 'p9', name: 'سجادة صالون تركي ٣×٤ متر',
+        status: 'approved', createdAt: m(4), approvedAt: m(4), code: '1031', productId: 'p9', name: 'سجادة صالون تركي ٣×٤ متر',
         brand: 'أصفهان', art: 'carpet', tone: 3, cat: 'carpets', price: 12800, downPct: 25, months: 6, paidCount: 3,
         customer: { name: 'منى عبد الله حسن', nid: '29803150102345', phone: '01298765432', city: 'الزقازيق',
           address: '١٢ شارع المديرية، الزقازيق', job: 'مدرسة', employer: 'مدرسة الزقازيق الإعدادية', income: 8500 },
@@ -64,7 +77,7 @@
         decision: { by: 'محمد جمال (مدير)', at: m(4), reason: '' }
       }),
       mkOrder({
-        status: 'approved', createdAt: day(3), approvedAt: day(3), productId: 'p7', name: 'موبايل سامسونج جالاكسي A56',
+        status: 'approved', createdAt: day(3), approvedAt: day(3), code: '1033', productId: 'p7', name: 'موبايل سامسونج جالاكسي A56',
         brand: 'سامسونج', art: 'phone', tone: 4, cat: 'electronics', price: 19500, downPct: 20, months: 18, paidCount: 0,
         customer: { name: 'سارة عبد الرحمن فؤاد', nid: '30109250109911', phone: '01099887766', city: 'الزقازيق',
           address: '٩ شارع سعد زغلول، الزقازيق', job: 'صيدلانية', employer: 'صيدلية العزبي', income: 11000 },
@@ -73,7 +86,7 @@
         decision: { by: 'محمد جمال (مدير)', at: day(3), reason: '' }
       }),
       mkOrder({
-        status: 'review', createdAt: day(2), productId: 'p2', name: 'غسالة فوق أوتوماتيك ١٢ كيلو',
+        status: 'review', createdAt: day(2), code: '1040', productId: 'p2', name: 'غسالة فوق أوتوماتيك ١٢ كيلو',
         brand: 'توشيبا', art: 'washer', tone: 0, cat: 'appliances', price: 24900, downPct: 15, months: 18,
         customer: { name: 'كريم إبراهيم محمد', nid: '30007190105678', phone: '01155667788', city: 'الزقازيق',
           address: '٣ شارع النادي، الزقازيق', job: 'فني صيانة', employer: 'ورشة الحرية', income: 7000 },
@@ -81,15 +94,15 @@
         docs: [{ kind: 'بطاقة (وش وضهر)', name: 'nid.jpg' }, { kind: 'إثبات دخل', name: 'income.jpg' }]
       }),
       mkOrder({
-        status: 'new', createdAt: day(0), productId: 'p6', name: 'تلفزيون سامسونج ٥٥ بوصة سمارت',
-        brand: 'سامسونج', art: 'tv', tone: 2, cat: 'electronics', price: 27900, downPct: 20, months: 24,
+        status: 'new', createdAt: day(0), code: '1042', productId: 'p6', name: 'تلفزيون سامسونج ٤٣ بوصة سمارت',
+        brand: 'سامسونج', art: 'tv', tone: 2, cat: 'electronics', price: 18900, downPct: 20, months: 24,
         customer: { name: 'محمود فتحي السيد', nid: '30111210107890', phone: '01033445566', city: 'الزقازيق',
           address: '٥٥ شارع فاروق، الزقازيق', job: 'موظف حكومي', employer: 'مديرية الشرقية', income: 9500 },
         guarantor: null,
         docs: [{ kind: 'بطاقة (وش وضهر)', name: 'front.jpg' }]
       }),
       mkOrder({
-        status: 'rejected', createdAt: day(10), productId: 'p12', name: 'طقم مفارش سرير قطن ساتان',
+        status: 'rejected', createdAt: day(10), code: '0990', productId: 'p12', name: 'طقم مفارش سرير قطن ساتان',
         brand: 'أولاد رحيل', art: 'bed', tone: 1, cat: 'bedding', price: 3950, downPct: 10, months: 6,
         customer: { name: 'هدى مصطفى كامل', nid: '29912250108901', phone: '01288990011', city: 'منيا القمح',
           address: 'شارع بورسعيد، منيا القمح', job: 'بائعة', employer: 'محل ملابس', income: 4000 },
@@ -111,6 +124,7 @@
       products: JSON.parse(JSON.stringify(S.PRODUCTS)),
       orders: orders,
       notes: notes,
+      cart: [],
       session: null
     };
   }
@@ -152,13 +166,52 @@
     },
     addOrder: function (data) {
       var o = mkOrder(data);
+      if (!o.code) o.code = nextCode();
       get().orders.push(o);
-      var pr = API.product(data.productId);
-      if (pr) pr.stock = Math.max(0, (pr.stock || 0) - 1);
-      API.notify({ to: 'staff', title: 'طلب جديد', body: data.customer.name + ' قدّم طلب تقسيط على ' + data.name + '.' });
+      o.items.forEach(function (it) {
+        var pr = API.product(it.productId);
+        if (pr) pr.stock = Math.max(0, (pr.stock || 0) - (+it.qty || 1));
+      });
+      var first = o.items[0];
+      var label = o.items.length > 1 ? (U.ar(o.items.length) + ' منتجات') : first.name;
+      API.notify({ to: 'staff', title: 'طلب جديد', body: data.customer.name + ' قدّم طلب تقسيط على ' + label + '.' });
       save();
       return o;
     },
+    /* ---------- السلة ---------- */
+    cart: function () { var d = get(); if (!d.cart) d.cart = []; return d.cart; },
+    cartCount: function () {
+      return API.cart().reduce(function (s, c) { return s + (+c.qty || 0); }, 0);
+    },
+    cartLines: function () {
+      return API.cart().map(function (c) {
+        var p = API.product(c.id);
+        if (!p) return null;
+        return { p: p, qty: +c.qty || 1, line: (+p.price) * (+c.qty || 1) };
+      }).filter(Boolean);
+    },
+    cartAdd: function (id, qty) {
+      var c = API.cart().filter(function (x) { return x.id === id; })[0];
+      var n = Math.max(1, +qty || 1);
+      if (c) c.qty = Math.min(20, (+c.qty || 1) + n); else API.cart().push({ id: id, qty: n });
+      save();
+      return API.cartCount();
+    },
+    cartSet: function (id, qty) {
+      var n = Math.max(0, +qty || 0);
+      var c = API.cart().filter(function (x) { return x.id === id; })[0];
+      if (!c) return API.cartCount();
+      if (n === 0) { API.cartRemove(id); return API.cartCount(); }
+      c.qty = Math.min(20, n);
+      save();
+      return API.cartCount();
+    },
+    cartRemove: function (id) {
+      var d = get();
+      d.cart = API.cart().filter(function (x) { return x.id !== id; });
+      save();
+    },
+    cartClear: function () { get().cart = []; save(); },
     decide: function (id, approve, reason, by) {
       var o = API.order(id); if (!o) return null;
       o.status = approve ? 'approved' : 'rejected';

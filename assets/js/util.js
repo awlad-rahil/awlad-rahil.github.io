@@ -98,7 +98,17 @@
     bed: '<path d="M3 18V8.5h18V18"/><path d="M3 14h18"/><path d="M7 8.5v5.5M17 8.5v5.5"/><path d="M2 18v2M22 18v2"/>',
     logout: '<path d="M9 4.5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3"/><path d="M15 8l4 4-4 4M19 12H9"/>',
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-    file: '<path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4"/>'
+    file: '<path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-9.4A4.1 4.1 0 0 1 12 8.1a4.1 4.1 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
+    trash: '<path d="M5 7h14M9.5 7V5h5v2M7 7l1 13h8l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/>',
+    dots: '<circle cx="6" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+    filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+    sort: '<path d="M7 4v16M4 7l3-3 3 3"/><path d="M13 8h7M13 12h5M13 16h3"/>',
+    tag: '<path d="M4 10.5V5h5.5L20 15.5 15.5 20z"/><circle cx="8" cy="9" r="1.4"/>',
+    chat: '<path d="M4 6.5h16v9H10l-4 3.5v-3.5H4z"/>',
+    star: '<path d="M12 4.5l2.3 4.9 5.2.7-3.8 3.6.9 5.2-4.6-2.6-4.6 2.6.9-5.2L4.5 10l5.2-.7z"/>',
+    minus: '<path d="M5 12h14"/>',
+    whatsapp: '<path d="M4.5 19.5l1.2-4A7.8 7.8 0 1 1 9 18.3z"/><path d="M9.2 9.6c.4 2 2.2 3.8 4.2 4.2l.9-1.2 1.6.8v1.4c-2.4.6-5.7-2.2-6.8-4.6z"/>'
   };
   function ic(name, cls) {
     var p = P[name] || P.info;
@@ -108,11 +118,11 @@
 
   /* ---------- رسم المنتجات ---------- */
   var TONES = [
-    { a: '#E8F1EE', b: '#CBDDD7', fg: '#0E4C43' },
-    { a: '#F3EDE0', b: '#E3D6BC', fg: '#8A6A2A' },
-    { a: '#EDEFF4', b: '#D3D9E6', fg: '#2C3E63' },
-    { a: '#F6E9E6', b: '#E6C9C2', fg: '#8C3A2E' },
-    { a: '#EAF0E6', b: '#CFDEC6', fg: '#3E6231' }
+    { a: '#EDF4F8', b: '#D5E4ED', fg: '#0C526C' },
+    { a: '#EAF1F6', b: '#D0E0EA', fg: '#1F6E8C' },
+    { a: '#EFF4F7', b: '#D9E6EC', fg: '#0C526C' },
+    { a: '#E8F0F5', b: '#CFE0E8', fg: '#012535' },
+    { a: '#ECF2F6', b: '#D4E2EA', fg: '#1F6E8C' }
   ];
   var GLYPH = {
     fridge: '<rect x="31" y="13" width="38" height="74" rx="7" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M31 37h38" stroke="currentColor" stroke-width="2.2"/><path d="M38 20v11M38 44v9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
@@ -124,7 +134,8 @@
     carpet: '<rect x="18" y="20" width="64" height="60" rx="2" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M50 26 74 50 50 74 26 50z" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".75"/><path d="M50 38 62 50 50 62 38 50z" fill="none" stroke="currentColor" stroke-width="2" opacity=".55"/><path d="M22 84h56" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>',
     bed: '<rect x="14" y="44" width="72" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="22" y="32" width="26" height="12" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14 70v10M86 70v10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M56 50h26M56 58h26" stroke="currentColor" stroke-width="1.8" opacity=".5"/>',
     micro: '<rect x="16" y="28" width="68" height="46" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="24" y="36" width="40" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".7"/><circle cx="74" cy="42" r="3" fill="currentColor" opacity=".8"/><path d="M70 52h8M70 60h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>',
-    fan: '<circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M50 50c0-12 6-16 12-13s2 13-12 13zm0 0c-12 0-16 6-13 12s13 2 13-12zm0 0c0 12-6 16-12 13s-2-13 12-13z" fill="currentColor" opacity=".5"/><circle cx="50" cy="50" r="3.4" fill="currentColor"/>'
+    fan: '<circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M50 50c0-12 6-16 12-13s2 13-12 13zm0 0c-12 0-16 6-13 12s13 2 13-12zm0 0c0 12-6 16-12 13s-2-13 12-13z" fill="currentColor" opacity=".5"/><circle cx="50" cy="50" r="3.4" fill="currentColor"/>',
+    box: '<path d="M20 34 50 20l30 14v34L50 82 20 68z" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M20 34 50 48l30-14M50 48v34" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".8"/>'
   };
   function artSVG(kind, tone) {
     var t = TONES[(tone || 0) % TONES.length];

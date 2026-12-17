@@ -18,38 +18,56 @@
   function header(opts) {
     opts = opts || {};
     var s = session();
-    var unread = DB.unread(opts.area === 'admin' ? 'staff' : 'customer', opts.area === 'admin' ? '' : phone());
+    var isAdmin = opts.area === 'admin';
+    var unread = DB.unread(isAdmin ? 'staff' : 'customer', isAdmin ? '' : phone());
+    var strip = '';
+    if (opts.strip) {
+      strip = '<div class="strip">' + (w.SIRAJ.HOME.strip || []).map(function (t) {
+        return '<span>' + U.esc(t) + '</span>';
+      }).join('<i>·</i>') + '</div>';
+    }
     var left = '';
     if (opts.back) {
-      left = '<button class="back" data-go="' + U.esc(opts.back) + '">' + U.ic('back') + 'رجوع</button>';
+      left = '<button class="back" data-go="' + U.esc(opts.back) + '">' + U.ic('back') + '</button>' +
+        '<div class="ptitle"><b>' + U.esc(opts.title || '') + '</b>' +
+        (opts.sub ? '<span>' + U.esc(opts.sub) + '</span>' : '') + '</div>';
+    } else if (isAdmin) {
+      left = '<div class="brand" data-go="#/admin"><span class="mark">' + U.ic('grid') + '</span>' +
+        '<span><b>' + U.esc(DB.settings().shop) + '</b><span>لوحة المحل</span></span></div>';
     } else {
-      left = '<div class="brand" data-go="' + (opts.area === 'admin' ? '#/admin' : '#/') + '">' +
-        '<span class="mark">' + U.ic('spark') + '</span>' +
-        '<span><b>' + U.esc(DB.settings().shop) + '</b><span>' +
-        (opts.area === 'admin' ? 'لوحة المحل' : U.esc(DB.settings().tagline)) + '</span></span></div>';
+      left = '<div class="brand" data-go="#/"><span class="mark rh">RH</span>' +
+        '<span><b>' + U.esc(DB.settings().shop) + '</b><span>' + U.esc(DB.settings().tagline) + '</span></span></div>';
     }
     var right = '';
-    if (opts.area === 'admin') {
+    if (isAdmin) {
       right += '<span class="demo-tag">نسخة تجريبية</span>';
       right += '<button class="iconbtn" data-go="#/notes">' + U.ic('bell') + (unread ? '<i class="dot"></i>' : '') + '</button>';
     } else {
-      right += '<button class="iconbtn" data-go="#/notes">' + U.ic('bell') + (unread ? '<i class="dot"></i>' : '') + '</button>';
-      if (s && (s.role === 'staff' || s.role === 'manager')) {
-        right += '<button class="iconbtn" data-go="#/admin">' + U.ic('grid') + '</button>';
-      } else {
-        right += '<button class="iconbtn" data-go="#/enter">' + U.ic('lock') + '</button>';
+      if (opts.search !== false && !opts.back) {
+        right += '<button class="iconbtn" data-go="#/notes">' + U.ic('bell') + (unread ? '<i class="dot"></i>' : '') + '</button>';
+      }
+      if (opts.cart !== false) {
+        var n = DB.cartCount();
+        right += '<button class="iconbtn cartbtn" data-go="#/cart">' + U.ic('cart') +
+          (n ? '<i class="cbadge">' + U.ar(n) + '</i>' : '') + '</button>';
+      }
+      if (opts.back) {
+        right += '<button class="iconbtn" data-go="#/search">' + U.ic('search') + '</button>';
       }
     }
-    return '<div class="top"><div class="wrap">' + left + '<div class="top-actions">' + right + '</div></div></div>';
+    return '<div class="top' + (isAdmin ? ' admin' : '') + '">' + strip +
+      '<div class="wrap">' + left + '<div class="top-actions">' + right + '</div></div></div>';
   }
 
   /* ---------- bottom nav ---------- */
   function nav(area, active) {
     var items = area === 'admin'
       ? [['#/admin', 'لوحة', 'grid'], ['#/admin/orders', 'الطلبات', 'receipt'], ['#/admin/collect', 'التحصيل', 'cash'], ['#/admin/more', 'المزيد', 'settings']]
-      : [['#/', 'الرئيسية', 'home'], ['#/my', 'أقساطي', 'wallet'], ['#/track', 'طلباتي', 'receipt'], ['#/info', 'المزيد', 'user']];
+      : [['#/', 'الرئيسية', 'home'], ['#/c/appliances', 'الأقسام', 'grid'], ['#/cart', 'السلة', 'cart'], ['#/orders', 'طلباتي', 'receipt'], ['#/me', 'حسابي', 'user']];
+    var count = DB.cartCount();
     return '<nav class="nav">' + items.map(function (it) {
-      return '<a href="' + it[0] + '" class="' + (active === it[0] ? 'on' : '') + '">' + U.ic(it[2]) + '<span>' + it[1] + '</span></a>';
+      var badge = (it[0] === '#/cart' && count) ? '<i class="cbadge">' + U.ar(count) + '</i>' : '';
+      return '<a href="' + it[0] + '" class="' + (active === it[0] ? 'on' : '') + '">' + U.ic(it[2]) + badge + '<span>' + it[1] + '</span></a>';
     }).join('') + '</nav>';
   }
 
@@ -61,7 +79,7 @@
       '<div class="main">' + inner + '</div>' +
       (opts.nav === false ? '' : nav(area, active));
     U.qsa('[data-go]').forEach(function (b) {
-      b.addEventListener('click', function () { App.go(b.getAttribute('data-go')); });
+      b.addEventListener('click', function (e) { e.stopPropagation(); App.go(b.getAttribute('data-go')); });
     });
     window.scrollTo(0, 0);
   };
@@ -99,11 +117,15 @@
     if (!parts.length) return C1.home();
     switch (parts[0]) {
       case 'enter': return C1.enter();
+      case 'search': return C1.search(parts[1] ? decodeURIComponent(parts[1]) : '');
       case 'c': return C1.category(parts[1]);
       case 'p': return C1.product(parts[1]);
-      case 'apply': return C1.apply(parts[1]);
-      case 'track': return C1.track();
-      case 'my': return C1.my();
+      case 'cart': return C1.cart();
+      case 'checkout': return C1.checkout();
+      case 'orders': return C1.orders();
+      case 'my': return C1.orders();
+      case 'track': return C1.orders();
+      case 'me': return C1.me();
       case 'notes': return C1.notes();
       case 'info': return C1.info();
       default: return C1.home();
