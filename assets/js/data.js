@@ -27,7 +27,7 @@ window.SIRAJ.SETTINGS = {
   /* خطط المرابحة: نسبة ربح البيع على المبلغ المتبقي بعد المقدم */
   plans: [
     { months: 6, rate: 9 },
-    { months: 12, rate: 18 },
+    { months: 12, rate: 30 },
     { months: 18, rate: 27 },
     { months: 24, rate: 36 },
     { months: 36, rate: 54 }
