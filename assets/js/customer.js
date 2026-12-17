@@ -120,8 +120,8 @@
       '<div class="obinner">' +
       '<img src="./assets/img/hero-banner.jpg?v=3" alt="' + U.esc(s.shop) + ' — أجهزة كهربائية وسجاد ومفارش بالقسط">' +
       '<span class="obtag">' + U.esc(offer.kicker) + '</span>' +
-      '<div class="obchips"><span class="obchip gold">' + U.esc(offer.title) + '</span>' +
-      '<span class="obchip">' + U.esc(offer.date) + '</span></div>' +
+      '<div class="obchips"><span class="obchip">' + U.esc(offer.date) + '</span>' +
+      '<span class="obchip gold">' + U.esc(offer.title) + '</span></div>' +
       '</div></div>';
 
     var html = '<div class="wrap home">' +
