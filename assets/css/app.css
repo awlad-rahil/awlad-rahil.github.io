@@ -837,3 +837,11 @@ select{background-image:none}
 .brchip img{max-width:100%;max-height:100%;object-fit:contain}
 @media(min-width:760px){.brchip{width:96px;height:56px}}
 .bgcollage{display:none}
+
+.promocards{display:none}
+@media(min-width:760px){
+  .promo{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:14px;align-items:start;margin-top:10px}
+  .promo .applycta{margin:0}
+  .promocards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .promocards .gcard{box-shadow:var(--shadow)}
+}
