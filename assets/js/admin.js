@@ -68,7 +68,7 @@
       (pend.length ? '<div class="card pad">' + pend.slice(0, 4).map(function (o) {
         return '<div class="lrow" data-go="#/admin/order/' + o.id + '">' +
           '<span class="avatar">' + U.initials(o.customer.name) + '</span>' +
-          '<span class="grow"><b>' + U.esc(o.customer.name) + demoT(o.demo) + '</b><span>' + U.esc(o.item.name) + '</span></span>' +
+          '<span class="grow"><b>' + U.esc(o.customer.name) + '</b>' + demoT(o.demo) + '<span>' + U.esc(o.item.name) + '</span></span>' +
           '<span class="end num-m">' + U.egp(o.plan.monthly) + '</span><span class="tiny muted" style="white-space:nowrap"> × ' + U.ar(o.plan.months) + ' شهر</span></div>';
       }).join('') + '</div>' : '<div class="empty">' + U.ic('check') + 'مفيش طلبات مستنية.</div>') +
 
@@ -76,13 +76,10 @@
       (dueNow.length ? '<div class="card pad">' + dueNow.slice(0, 4).map(function (x) {
         return '<div class="lrow" data-go="#/admin/order/' + x.o.id + '">' +
           '<span class="avatar">' + U.initials(x.o.customer.name) + '</span>' +
-          '<span class="grow"><b>' + U.esc(x.o.customer.name) + demoT(x.o.demo) + '</b><span>قسط ' + U.ar(x.it.n) + ' · ' + U.dm(x.it.due) + '</span></span>' +
+          '<span class="grow"><b>' + U.esc(x.o.customer.name) + '</b>' + demoT(x.o.demo) + '<span>قسط ' + U.ar(x.it.n) + ' · ' + U.dm(x.it.due) + '</span></span>' +
           '<span class="end">' + U.egp(x.it.amount) + '</span></div>';
       }).join('') + '</div>' : '<div class="empty">' + U.ic('calendar') + 'مفيش أقساط مستحقة الشهر ده.</div>') +
 
-      (DB.hasDemo && DB.hasDemo() ? '<div class="demobar">' + U.ic('info') +
-        '<div class="grow"><b>في بيانات تجريبية للعرض</b><span>طلبات وعملاء وهميين معلّمين «تجريبي». امسحهم قبل أول طلب حقيقي.</span></div>' +
-        '<button class="btn xs danger" id="clearDemo">امسح البيانات التجريبية</button></div>' : '') +
       (late.length ? '<div class="banner">' + U.ic('alert') + '<p>فيه ' + U.ar(late.length) + ' قسط متأخر بإجمالي ' + U.egp(lateAmt) + '. اتصل بالعميل قبل ما يتأخر أكتر.</p></div>' : '') +
       '</div>';
 
@@ -109,7 +106,7 @@
         var st = C.orderStats(o);
         return '<div class="card pad" style="margin-bottom:10px" data-go="#/admin/order/' + o.id + '">' +
           '<div class="between"><div class="row" style="gap:9px"><span class="avatar">' + U.initials(o.customer.name) + '</span>' +
-          '<div><b class="b" style="font-size:13.5px">' + U.esc(o.customer.name) + demoT(o.demo) + '</b>' +
+          '<div><b class="b" style="font-size:13.5px">' + U.esc(o.customer.name) + '</b>' + demoT(o.demo) +
           '<div class="tiny muted">' + U.esc(o.item.name) + '</div></div></div>' + pill(o.status) + '</div>' +
           '<div class="hr"></div>' +
           '<div class="between"><span class="tiny muted mono">' + o.code + ' · ' + U.dm(o.createdAt) + '</span>' +
@@ -348,7 +345,7 @@
       '<div class="card pad" style="margin-top:12px">' + (list.length ? list.map(function (c) {
         return '<div class="lrow" data-go="#/admin/customer/' + encodeURIComponent(c.phone) + '">' +
           '<span class="avatar">' + U.initials(c.name) + '</span>' +
-          '<span class="grow"><b>' + U.esc(c.name) + demoT(c.demo) + '</b><span>' + U.esc(c.phone) + ' · ' + U.esc(c.city || '') + '</span></span>' +
+          '<span class="grow"><b>' + U.esc(c.name) + '</b>' + demoT(c.demo) + '<span>' + U.esc(c.phone) + ' · ' + U.esc(c.city || '') + '</span></span>' +
           '<span class="end">' + U.egp(c.financed) + (c.overdue ? '<span class="tiny" style="color:var(--bad)">متأخر ' + U.ar(c.overdue) + '</span>' : '') + '</span></div>';
       }).join('') : '<div class="empty">' + U.ic('users') + 'مفيش عملاء بعد.</div>') + '</div></div>';
     App.shell('admin', '#/admin/customers', html, { back: '#/admin/more' });
